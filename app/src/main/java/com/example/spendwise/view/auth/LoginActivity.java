@@ -1,4 +1,4 @@
-package com.example.spendwise;
+package com.example.spendwise.view.auth;
 
 import android.os.Bundle;
 
@@ -7,6 +7,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import com.example.spendwise.R;
+
 
 public class LoginActivity extends AppCompatActivity {
 
