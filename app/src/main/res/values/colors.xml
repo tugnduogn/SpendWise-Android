@@ -4,4 +4,7 @@
     <color name="white">#FFFFFFFF</color>
     <color name="bg_main">#FFF9F6</color>
     <color name="button">#D87959</color>
+    <color name="sw_primary">#1E88E5</color>
+    <color name="sw_income">#2E7D32</color>
+    <color name="sw_expense">#C62828</color>
 </resources>

@@ -6,4 +6,7 @@
     </style>
 
     <style name="Theme.SpendWise" parent="Base.Theme.SpendWise" />
+
+    <!-- Man hinh co ActionBar de hien OptionMenu -->
+    <style name="Theme.SpendWise.ActionBar" parent="Theme.Material3.DayNight" />
 </resources>
