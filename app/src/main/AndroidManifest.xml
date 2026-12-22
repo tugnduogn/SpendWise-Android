@@ -12,11 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SpendWise">
         <activity
-<<<<<<< HEAD
             android:name=".view.home.MainActivity"
-=======
-            android:name=".home.MainActivity"
->>>>>>> origin/main
             android:exported="true"
             android:theme="@style/Theme.SpendWise.ActionBar"
             android:windowSoftInputMode="adjustResize">
