@@ -18,6 +18,13 @@ public class Database extends SQLiteOpenHelper {
         super(context, name, factory, version);
     }
 
+    //bat khoa ngoai (SQLite mac dinh tat)
+    @Override
+    public void onConfigure(SQLiteDatabase db) {
+        super.onConfigure(db);
+        db.setForeignKeyConstraintsEnabled(true);
+    }
+
     @Override
     public void onCreate(SQLiteDatabase sqLiteDatabase) {
     }
@@ -37,14 +44,25 @@ public class Database extends SQLiteOpenHelper {
         SQLiteDatabase database = getReadableDatabase();
         return database.rawQuery(sql, null);
     }
-    //tao 4 bang cua app neu chua co
+
+    //tao 5 bang cua app neu chua co
     public void createTables() {
+        //tai khoan nguoi dung
+        executeSQL("CREATE TABLE IF NOT EXISTS users(" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "email TEXT NOT NULL UNIQUE," +
+                "full_name TEXT NOT NULL," +
+                "password_hash TEXT NOT NULL)");
+
+        //danh muc (type: 0 = chi, 1 = thu)
         executeSQL("CREATE TABLE IF NOT EXISTS categories(" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "user_id INTEGER NOT NULL," +
                 "name TEXT NOT NULL," +
-                "type INTEGER NOT NULL)");
+                "type INTEGER NOT NULL," +
+                "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)");
 
+        //giao dich thu chi
         executeSQL("CREATE TABLE IF NOT EXISTS transactions(" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "user_id INTEGER NOT NULL," +
@@ -52,7 +70,30 @@ public class Database extends SQLiteOpenHelper {
                 "amount INTEGER NOT NULL," +
                 "type INTEGER NOT NULL," +
                 "note TEXT," +
-                "date INTEGER NOT NULL)");
+                "date INTEGER NOT NULL," +
+                "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE," +
+                "FOREIGN KEY (category_id) REFERENCES categories(id))");
 
+        //ngan sach tong cua ca thang
+        executeSQL("CREATE TABLE IF NOT EXISTS budget_month(" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "user_id INTEGER NOT NULL," +
+                "amount_limit INTEGER NOT NULL," +
+                "month INTEGER NOT NULL," +
+                "year INTEGER NOT NULL," +
+                "UNIQUE (user_id, month, year)," +
+                "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)");
+
+        //han muc tung danh muc trong thang
+        executeSQL("CREATE TABLE IF NOT EXISTS budgets(" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "user_id INTEGER NOT NULL," +
+                "category_id INTEGER NOT NULL," +
+                "amount_limit INTEGER NOT NULL," +
+                "month INTEGER NOT NULL," +
+                "year INTEGER NOT NULL," +
+                "UNIQUE (user_id, category_id, month, year)," +
+                "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE," +
+                "FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE)");
     }
 }
