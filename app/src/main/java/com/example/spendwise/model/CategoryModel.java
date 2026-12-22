@@ -68,7 +68,7 @@ public class CategoryModel {
     public ArrayList<Category> getByType(int userId, int type) {
         return getList("SELECT id, user_id, name, type FROM categories" +
                 " WHERE user_id = " + userId + " AND type = " + type +
-                " ORDER BY name");
+                " ORDER BY id");
     }
 
     //tra ve null neu khong tim thay

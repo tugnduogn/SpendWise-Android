@@ -43,4 +43,16 @@ public class Budget_categories
     public int getYear() {
         return year;
     }
+
+    public void setId(int id) { this.id = id; }
+
+    public void setUserId(int userId) { this.userId = userId; }
+
+    public void setCategoryId(int categoryId) { this.categoryId = categoryId; }
+
+    public void setAmountLimit(long amountLimit) { this.amountLimit = amountLimit; }
+
+    public void setMonth(int month) { this.month = month; }
+
+    public void setYear(int year) { this.year = year; }
 }

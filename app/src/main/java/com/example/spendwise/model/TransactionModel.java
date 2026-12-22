@@ -4,6 +4,8 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.DatabaseUtils;
 
+import com.example.spendwise.entity.Category;
+import com.example.spendwise.entity.CategorySpending;
 import com.example.spendwise.entity.Transaction;
 
 import java.util.ArrayList;
@@ -80,6 +82,23 @@ public class TransactionModel {
         long total = cursor.getLong(0); //khong co giao dich thi la 0
         cursor.close();
         return total;
+    }
+
+    //so da chi cua tung danh muc chi trong khoang [from, to], nhieu nhat xep truoc
+    //danh muc chua chi gi van co trong danh sach voi spent = 0
+    public ArrayList<CategorySpending> getSpendingByCategory(int userId, long from, long to) {
+        ArrayList<CategorySpending> list = new ArrayList<>();
+        Cursor rs = database.retrieveData("SELECT c.id, c.name, IFNULL(SUM(t.amount), 0) AS spent" +
+                " FROM categories c LEFT JOIN transactions t ON t.category_id = c.id" +
+                " AND t.type = " + Category.TYPE_EXPENSE +
+                " AND t.date BETWEEN " + from + " AND " + to +
+                " WHERE c.user_id = " + userId + " AND c.type = " + Category.TYPE_EXPENSE +
+                " GROUP BY c.id, c.name ORDER BY spent DESC, c.id");
+        while (rs.moveToNext()) {
+            list.add(new CategorySpending(rs.getInt(0), rs.getString(1), rs.getLong(2), 0));
+        }
+        rs.close();
+        return list;
     }
 
     //ghi chu co the de trong

@@ -3,72 +3,44 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="24dp">
 
     <TextView
-        android:id="@+id/lblTitle"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Cập nhật danh mục"
-        android:gravity="center"
-        android:padding="12dp"
-        android:textSize="28sp"
+        android:text="Sửa danh mục"
+        android:textSize="20sp"
         android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/lblTen"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Tên danh mục:" />
+    <TextView style="@style/SwLabel" android:text="Tên danh mục" />
 
     <EditText
         android:id="@+id/txtName"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Nhập tên danh mục"
+        style="@style/SwInput"
         android:inputType="textCapSentences"
-        android:maxLength="50" />
-
-    <RadioGroup
-        android:id="@+id/radType"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-        <RadioButton
-            android:id="@+id/radExpense"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:checked="true"
-            android:text="Chi tiêu" />
-
-        <RadioButton
-            android:id="@+id/radIncome"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_marginStart="24dp"
-            android:text="Thu nhập" />
-    </RadioGroup>
+        android:maxLength="30" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="20dp"
         android:orientation="horizontal">
 
-    <Button
-        android:id="@+id/btnSua"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:layout_marginHorizontal="4dp"
-        android:text="Cập nhật" />
+        <android.widget.Button
+            android:id="@+id/btnHuy"
+            style="@style/SwButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_light"
+            android:text="Hủy"
+            android:textColor="@color/sw_text" />
 
-    <Button
-        android:id="@+id/btnHuy"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:layout_marginHorizontal="4dp"
-        android:text="Hủy" />
+        <android.widget.Button
+            android:id="@+id/btnSua"
+            style="@style/SwButton"
+            android:layout_width="0dp"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:text="Lưu" />
     </LinearLayout>
 </LinearLayout>

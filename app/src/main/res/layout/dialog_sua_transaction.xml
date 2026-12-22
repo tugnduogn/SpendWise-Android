@@ -1,118 +1,122 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
-
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
+    android:background="@color/sw_bg"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:padding="16dp">
-
-    <TextView
-        android:id="@+id/lblTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Cập nhật giao dịch"
-        android:gravity="center"
-        android:padding="12dp"
-        android:textSize="28sp"
-        android:textStyle="bold" />
-
-    <RadioGroup
-        android:id="@+id/radType"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-        <RadioButton
-            android:id="@+id/radExpense"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:checked="true"
-            android:text="Chi tiêu" />
-
-        <RadioButton
-            android:id="@+id/radIncome"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_marginStart="24dp"
-            android:text="Thu nhập" />
-    </RadioGroup>
-
-    <TextView
-        android:id="@+id/lblDanhMuc"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Danh mục:" />
-
-    <Spinner
-        android:id="@+id/spnCategory"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp" />
-
-    <TextView
-        android:id="@+id/lblTien"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Số tiền (đ):" />
-
-    <EditText
-        android:id="@+id/txtAmount"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Nhập số tiền"
-        android:inputType="number"
-        android:maxLength="12" />
-
-    <TextView
-        android:id="@+id/lblGhiChu"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Ghi chú:" />
-
-    <EditText
-        android:id="@+id/txtNote"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Nhập ghi chú"
-        android:inputType="textCapSentences" />
-
-    <TextView
-        android:id="@+id/lblNgay"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Ngày (bấm để đổi):" />
-
-    <TextView
-        android:id="@+id/lblDate"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:minHeight="48dp"
-        android:textSize="18sp" />
+    android:paddingHorizontal="20dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingVertical="12dp">
+
+        <ImageView
+            android:id="@+id/imgBack"
+            style="@style/SwRoundIcon"
+            android:contentDescription="Quay lại"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:id="@+id/lblTitle"
+            style="@style/SwTitle"
+            android:text="Sửa giao dịch" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        <RadioGroup
+            android:id="@+id/radType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_segment"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <RadioButton android:id="@+id/radExpense" style="@style/SwTab" android:checked="true" android:text="Khoản chi" />
+
+            <RadioButton android:id="@+id/radIncome" style="@style/SwTab" android:text="Khoản thu" />
+        </RadioGroup>
+
+        <LinearLayout style="@style/SwCard" android:layout_marginTop="16dp">
+
+            <TextView style="@style/SwLabel" android:layout_marginTop="0dp" android:text="Số tiền (đ)" />
+
+            <EditText
+                android:id="@+id/txtAmount"
+                style="@style/SwInput"
+                android:layout_height="68dp"
+                android:digits="0123456789."
+                android:hint="0"
+                android:inputType="number"
+                android:maxLength="15"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView style="@style/SwLabel" android:text="Danh mục" />
+
+            <com.example.spendwise.view.widget.FullGridView
+                android:id="@+id/grdCategory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:horizontalSpacing="10dp"
+                android:listSelector="@android:color/transparent"
+                android:numColumns="3"
+                android:verticalSpacing="10dp" />
+
+            <TextView style="@style/SwLabel" android:text="Ghi chú" />
+
+            <EditText
+                android:id="@+id/txtNote"
+                style="@style/SwInput"
+                android:hint="Ví dụ: Ăn trưa"
+                android:inputType="textCapSentences"
+                android:maxLength="100" />
+
+            <TextView style="@style/SwLabel" android:text="Ngày" />
+
+            <TextView
+                android:id="@+id/lblDate"
+                style="@style/SwInput"
+                android:drawableEnd="@drawable/ic_calendar"
+                android:gravity="center_vertical" />
+        </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="12dp"
         android:orientation="horizontal">
 
-    <Button
-        android:id="@+id/btnSua"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:layout_marginHorizontal="4dp"
-        android:text="Cập nhật" />
+        <android.widget.Button
+            android:id="@+id/btnXoa"
+            style="@style/SwButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_outline"
+            android:text="Xóa"
+            android:textColor="@color/sw_danger" />
 
-    <Button
-        android:id="@+id/btnHuy"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:layout_marginHorizontal="4dp"
-        android:text="Hủy" />
+        <android.widget.Button
+            android:id="@+id/btnSua"
+            style="@style/SwButton"
+            android:layout_width="0dp"
+            android:layout_marginStart="12dp"
+            android:layout_weight="2"
+            android:text="Lưu" />
     </LinearLayout>
 </LinearLayout>
-</ScrollView>

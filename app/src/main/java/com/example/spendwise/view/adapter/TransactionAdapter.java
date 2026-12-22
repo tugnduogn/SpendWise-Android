@@ -11,16 +11,18 @@ import android.widget.TextView;
 import com.example.spendwise.R;
 import com.example.spendwise.entity.Category;
 import com.example.spendwise.entity.Transaction;
+import com.example.spendwise.util.CategoryIcon;
 import com.example.spendwise.util.DateUtils;
 import com.example.spendwise.util.MoneyFormat;
+import com.example.spendwise.util.ViewUtils;
 import com.example.spendwise.view.home.MainActivity;
 
 import java.util.List;
 
 public class TransactionAdapter extends BaseAdapter {
-    private MainActivity context;
-    private int layout;
-    private List<Transaction> listTransaction;
+    private final MainActivity context;
+    private final int layout;
+    private final List<Transaction> listTransaction;
 
     public TransactionAdapter(MainActivity context, int layout, List<Transaction> listTransaction) {
         this.context = context;
@@ -35,17 +37,17 @@ public class TransactionAdapter extends BaseAdapter {
 
     @Override
     public Object getItem(int i) {
-        return null;
+        return listTransaction.get(i);
     }
 
     @Override
     public long getItemId(int i) {
-        return 0;
+        return listTransaction.get(i).getId();
     }
 
-    private class ViewHolder {
+    private static class ViewHolder {
+        ImageView imgIcon;
         TextView lblName, lblNote, lblValue;
-        ImageView imgEdit, imgDelete;
     }
 
     @Override
@@ -54,43 +56,33 @@ public class TransactionAdapter extends BaseAdapter {
 
         if (view == null) {
             holder = new ViewHolder();
-            LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-            view = inflater.inflate(layout, null);
+            view = LayoutInflater.from(context).inflate(layout, viewGroup, false);
+            holder.imgIcon = view.findViewById(R.id.imgIcon);
             holder.lblName = view.findViewById(R.id.lblName);
             holder.lblNote = view.findViewById(R.id.lblNote);
             holder.lblValue = view.findViewById(R.id.lblValue);
-            holder.imgEdit = view.findViewById(R.id.imgEdit);
-            holder.imgDelete = view.findViewById(R.id.imgDelete);
             view.setTag(holder);
         } else {
             holder = (ViewHolder) view.getTag();
         }
+        ViewUtils.setRowBackground(view, i, getCount());
 
         //thiet lap gia tri cho item tren list
         Transaction transaction = listTransaction.get(i);
-        String name = context.getCategoryName(transaction.getCategoryId());
-        String date = DateUtils.format(transaction.getDate());
+        String category = context.getCategoryName(transaction.getCategoryId());
         boolean income = transaction.getType() == Category.TYPE_INCOME;
 
-        holder.lblName.setText(name);
-        holder.lblNote.setText(transaction.getNote().isEmpty()
-                ? date : date + " - " + transaction.getNote());
+        holder.imgIcon.setImageResource(CategoryIcon.get(category));
+        holder.lblName.setText(transaction.getNote().isEmpty() ? category : transaction.getNote());
+        holder.lblNote.setText(category + ", " + DateUtils.formatShort(transaction.getDate()));
         holder.lblValue.setText((income ? "+" : "-") + MoneyFormat.format(transaction.getAmount()));
-        holder.lblValue.setTextColor(context.getColor(income ? R.color.sw_income : R.color.sw_expense));
+        holder.lblValue.setTextColor(context.getColor(income ? R.color.sw_income : R.color.sw_text));
 
-        //xu ly event cho Image Edit cho tung dong
-        holder.imgEdit.setOnClickListener(new View.OnClickListener() {
+        //bam vao dong de sua hoac xoa
+        view.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 context.displayDialogCapNhat(transaction);
-            }
-        });
-
-        //xu ly event cho Image Delete cho tung dong
-        holder.imgDelete.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                context.displayDialogXoa(transaction.getId(), name);
             }
         });
 

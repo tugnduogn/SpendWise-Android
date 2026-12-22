@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingVertical="12dp">
+
+        <ImageView
+            android:id="@+id/imgBack"
+            style="@style/SwRoundIcon"
+            android:contentDescription="Quay lại"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:id="@+id/lblTitle"
+            style="@style/SwTitle"
+            android:text="Tạo tài khoản mới" />
+    </LinearLayout>
+
+        <LinearLayout style="@style/SwCard">
+
+            <TextView style="@style/SwLabel" android:layout_marginTop="0dp" android:text="Họ và tên" />
+
+            <EditText
+                android:id="@+id/edtName"
+                style="@style/SwInput"
+                android:inputType="textPersonName|textCapWords"
+                android:maxLength="50" />
+
+            <TextView style="@style/SwLabel" android:text="Gmail" />
+
+            <EditText
+                android:id="@+id/edtEmail"
+                style="@style/SwInput"
+                android:inputType="textEmailAddress" />
+
+            <TextView style="@style/SwLabel" android:text="Mật khẩu" />
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <EditText
+                    android:id="@+id/edtPassword"
+                    style="@style/SwInput"
+                    android:inputType="textPassword"
+                    android:paddingEnd="52dp" />
+
+                <ImageView
+                    android:id="@+id/imgEye"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_alignParentEnd="true"
+                    android:contentDescription="Ẩn hiện mật khẩu"
+                    android:padding="14dp"
+                    android:src="@drawable/ic_eye" />
+            </RelativeLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Tối thiểu 8 ký tự"
+                android:textColor="@color/sw_sub"
+                android:textSize="12sp" />
+
+            <TextView style="@style/SwLabel" android:text="Nhập lại mật khẩu" />
+
+            <EditText
+                android:id="@+id/edtConfirm"
+                style="@style/SwInput"
+                android:inputType="textPassword" />
+
+            <android.widget.Button
+                android:id="@+id/btnRegister"
+                style="@style/SwButton"
+                android:layout_marginTop="24dp"
+                android:text="Đăng ký" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Đã có tài khoản? "
+                android:textColor="@color/sw_sub" />
+
+            <TextView
+                android:id="@+id/tvLogin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingVertical="12dp"
+                android:text="Đăng nhập"
+                android:textColor="@color/sw_primary"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

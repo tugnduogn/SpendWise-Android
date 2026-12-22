@@ -2,9 +2,15 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="bg_main">#FFF9F6</color>
-    <color name="button">#D87959</color>
-    <color name="sw_primary">#1E88E5</color>
-    <color name="sw_income">#2E7D32</color>
-    <color name="sw_expense">#C62828</color>
+    <color name="sw_bg">#FBF5F0</color>
+    <color name="sw_primary">#B04E2E</color>
+    <color name="sw_peach">#FBE5DA</color>
+    <color name="sw_input">#F5EAE4</color>
+    <color name="sw_border">#E9DDD6</color>
+    <color name="sw_text">#2E2522</color>
+    <color name="sw_sub">#756B66</color>
+    <color name="sw_income">#2E6B4F</color>
+    <color name="sw_expense">#B04E2E</color>
+    <color name="sw_danger">#B3261E</color>
+    <color name="sw_chart_expense">#E2987B</color>
 </resources>
