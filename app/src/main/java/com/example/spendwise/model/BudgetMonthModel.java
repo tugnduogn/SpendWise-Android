@@ -9,15 +9,16 @@ import com.example.spendwise.entity.BudgetMonth;
 
 public class BudgetMonthModel {
 
-    private Context context;
+    private Database database;
 
     public BudgetMonthModel(Context context) {
-        this.context = context;
+        database = new Database(context, Database.DATABASE_NAME, null, Database.DATABASE_VERSION);
+        database.createTables();
     }
 
 
     public boolean setBudget(int userId, long amountLimit, int month, int year) {
-        SQLiteDatabase db = Database.open(context);
+        SQLiteDatabase db = database.getWritableDatabase();
 
         ContentValues values = new ContentValues();
         values.put("user_id", userId);
@@ -33,7 +34,7 @@ public class BudgetMonthModel {
 
 
     public BudgetMonth getByMonth(int userId, int month, int year) {
-        SQLiteDatabase db = Database.open(context);
+        SQLiteDatabase db = database.getReadableDatabase();
 
         Cursor cursor = db.rawQuery(
                 "SELECT id, user_id, amount_limit, month, year FROM budget_month "
