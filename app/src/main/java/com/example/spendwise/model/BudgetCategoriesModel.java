@@ -61,7 +61,6 @@ public class BudgetCategoriesModel {
         return list;
     }
 
-
     public long getTotalMonth(int userId, int month, int year) {
         long total = 0;
         for (Budget_categories budget : getByMonth(userId, month, year)) {

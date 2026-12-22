@@ -25,7 +25,7 @@ public class BudgetMonthModel {
         values.put("month", month);
         values.put("year", year);
 
-        long result = db.replace("budget_month", null, values);   // -1 nếu lỗi
+        long result = db.replace("budget_month", null, values);
 
         db.close();
         return result != -1;
