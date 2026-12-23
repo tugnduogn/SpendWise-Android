@@ -15,6 +15,12 @@ public class Database extends SQLiteOpenHelper {
         super(context, name, factory, version);
     }
 
+    //bat kiem tra khoa ngoai (SQLite mac dinh tat)
+    @Override
+    public void onConfigure(SQLiteDatabase sqLiteDatabase) {
+        sqLiteDatabase.setForeignKeyConstraintsEnabled(true);
+    }
+
     @Override
     public void onCreate(SQLiteDatabase sqLiteDatabase) {
     }
@@ -41,17 +47,23 @@ public class Database extends SQLiteOpenHelper {
                 "email varchar(200) unique, full_name varchar(200), password_hash varchar(64))");
         //danh muc (type: 0 = chi, 1 = thu)
         executeSQL("CREATE TABLE IF NOT EXISTS categories(id integer primary key autoincrement," +
-                "user_id int, name varchar(200), type int)");
+                "user_id int, name varchar(200), type int, " +
+                "foreign key(user_id) references users(id))");
         //giao dich thu chi
         executeSQL("CREATE TABLE IF NOT EXISTS transactions(id integer primary key autoincrement," +
-                "user_id int, category_id int, amount integer, type int, note varchar(500), date integer)");
+                "user_id int, category_id int, amount integer, type int, note varchar(500), date integer, " +
+                "foreign key(user_id) references users(id), " +
+                "foreign key(category_id) references categories(id))");
         //ngan sach tong cua ca thang
         executeSQL("CREATE TABLE IF NOT EXISTS budget_month(id integer primary key autoincrement," +
                 "user_id int, amount_limit integer, month int, year int," +
-                "unique (user_id, month, year))");
+                "unique (user_id, month, year), " +
+                "foreign key(user_id) references users(id))");
         //han muc tung danh muc trong thang
         executeSQL("CREATE TABLE IF NOT EXISTS budgets(id integer primary key autoincrement," +
                 "user_id int, category_id int, amount_limit integer, month int, year int," +
-                "unique (user_id, category_id, month, year))");
+                "unique (user_id, category_id, month, year), " +
+                "foreign key(user_id) references users(id), " +
+                "foreign key(category_id) references categories(id))");
     }
 }
