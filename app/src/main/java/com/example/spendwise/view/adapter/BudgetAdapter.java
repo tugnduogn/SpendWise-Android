@@ -82,7 +82,7 @@ public class BudgetAdapter extends BaseAdapter {
             holder.lblPercent.setText("Đặt hạn mức");
             holder.lblDetail.setText("Đã chi " + MoneyFormat.format(spent));
         } else {
-            holder.lblPercent.setText(over ? "Vượt " + MoneyFormat.format(spent - limit) : percent + "%");
+            holder.lblPercent.setText(over ? "Vượt " + MoneyFormat.format(spent - limit) : "");
             holder.lblDetail.setText("Đã chi " + MoneyFormat.format(spent) + " / " + MoneyFormat.format(limit));
         }
         holder.lblPercent.setTextColor(limit == 0 ? context.getColor(R.color.sw_primary) : color);

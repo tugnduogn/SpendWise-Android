@@ -2,25 +2,15 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_category"
-    android:gravity="center"
     android:orientation="vertical"
-    android:paddingHorizontal="4dp"
-    android:paddingVertical="14dp">
-
-    <ImageView
-        android:id="@+id/imgIcon"
-        android:layout_width="26dp"
-        android:layout_height="26dp"
-        android:importantForAccessibility="no" />
+    android:padding="12dp">
 
     <TextView
         android:id="@+id/lblName"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+        android:textColor="@color/sw_text"
+        android:textSize="16sp" />
 </LinearLayout>

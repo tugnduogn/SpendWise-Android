@@ -80,7 +80,7 @@ public class ReportAdapter extends BaseAdapter {
         int percent = total > 0 ? (int) Math.round(item.getSpent() * 100.0 / total) : 0;
 
         holder.lblName.setText(item.getName());
-        holder.lblPercent.setText(MoneyFormat.format(item.getSpent()) + " (" + percent + "%)");
+        holder.lblPercent.setText(MoneyFormat.format(item.getSpent()));
         holder.lblDetail.setVisibility(View.GONE);
         holder.prgSpent.setProgressTintList(ColorStateList.valueOf(context.getColor(R.color.sw_primary)));
         holder.prgSpent.setProgress(percent);

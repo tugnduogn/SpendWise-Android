@@ -8,15 +8,14 @@ import android.database.Cursor;
 import android.database.DatabaseUtils;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.DatePicker;
 import android.widget.EditText;
-import android.widget.GridView;
 import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -31,7 +30,7 @@ import com.example.spendwise.util.DateUtils;
 import com.example.spendwise.util.MoneyFormat;
 import com.example.spendwise.util.Period;
 import com.example.spendwise.util.SessionManager;
-import com.example.spendwise.view.adapter.CategoryGridAdapter;
+import com.example.spendwise.view.adapter.CategorySpinnerAdapter;
 import com.example.spendwise.view.adapter.TransactionAdapter;
 import com.example.spendwise.view.auth.LoginActivity;
 import com.example.spendwise.view.budget.BudgetActivity;
@@ -51,7 +50,7 @@ public class MainActivity extends AppCompatActivity {
 
     TextView lblFullName, lblPeriod, lblBalance, lblIncome, lblExpense, lblWarning, lblEmpty;
     ImageView imgNext;
-    View layoutWarning;
+    View layoutWarning, layoutBalance;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,6 +61,7 @@ public class MainActivity extends AppCompatActivity {
         lblFullName = findViewById(R.id.lblFullName);
         lblPeriod = findViewById(R.id.lblPeriod);
         lblBalance = findViewById(R.id.lblBalance);
+        layoutBalance = findViewById(R.id.layoutBalance);
         lblIncome = findViewById(R.id.lblIncome);
         lblExpense = findViewById(R.id.lblExpense);
         lblWarning = findViewById(R.id.lblWarning);
@@ -231,6 +231,8 @@ public class MainActivity extends AppCompatActivity {
         lblIncome.setText(MoneyFormat.format(income));
         lblExpense.setText(MoneyFormat.format(expense));
         lblBalance.setText(MoneyFormat.format(income - expense));
+        //xem theo ngay thi khong hien so du
+        layoutBalance.setVisibility(period.getMode() == Period.DAY ? View.GONE : View.VISIBLE);
         lblEmpty.setVisibility(listTransaction.isEmpty() ? View.VISIBLE : View.GONE);
         imgNext.setEnabled(!period.isLatest());
         imgNext.setAlpha(period.isLatest() ? 0.3f : 1f);
@@ -257,7 +259,7 @@ public class MainActivity extends AppCompatActivity {
         dialog.setContentView(R.layout.dialog_them_transaction);
 
         Calendar calendar = Calendar.getInstance();
-        CategoryGridAdapter grid = khoiTaoForm(dialog, calendar);
+        Spinner spnCategory = khoiTaoForm(dialog, calendar);
 
         EditText txtAmount = dialog.findViewById(R.id.txtAmount);
         EditText txtNote = dialog.findViewById(R.id.txtNote);
@@ -275,7 +277,7 @@ public class MainActivity extends AppCompatActivity {
                     txtAmount.requestFocus();
                     return;
                 }
-                int categoryId = grid.getSelectedId();
+                int categoryId = layDanhMucDaChon(spnCategory);
                 if (categoryId == 0) {
                     Toast.makeText(getApplicationContext(), "Chưa có danh mục loại này, hãy thêm danh mục trước !",
                             Toast.LENGTH_SHORT).show();
@@ -307,7 +309,7 @@ public class MainActivity extends AppCompatActivity {
 
         Calendar calendar = Calendar.getInstance();
         calendar.setTimeInMillis(date);
-        CategoryGridAdapter grid = khoiTaoForm(dialog, calendar);
+        Spinner spnCategory = khoiTaoForm(dialog, calendar);
 
         RadioGroup radType = dialog.findViewById(R.id.radType);
         RadioButton radIncome = dialog.findViewById(R.id.radIncome);
@@ -321,7 +323,8 @@ public class MainActivity extends AppCompatActivity {
         txtAmount.setText(MoneyFormat.number(value));
         txtAmount.setSelection(txtAmount.length());
         txtNote.setText(oldNote);
-        grid.setSelectedId(categoryId);
+        CategorySpinnerAdapter categoryAdapter = (CategorySpinnerAdapter) spnCategory.getAdapter();
+        spnCategory.setSelection(categoryAdapter.getPosition(categoryId));
 
         btnSua.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -333,7 +336,8 @@ public class MainActivity extends AppCompatActivity {
                     txtAmount.requestFocus();
                     return;
                 }
-                if (grid.getSelectedId() == 0) {
+                int newCategoryId = layDanhMucDaChon(spnCategory);
+                if (newCategoryId == 0) {
                     Toast.makeText(getApplicationContext(), "Chưa có danh mục loại này, hãy thêm danh mục trước !",
                             Toast.LENGTH_SHORT).show();
                     return;
@@ -342,7 +346,7 @@ public class MainActivity extends AppCompatActivity {
                 String note = txtNote.getText().toString().trim();
 
                 //thuc thi cau lenh update
-                database.executeSQL("update transactions set category_id = " + grid.getSelectedId() +
+                database.executeSQL("update transactions set category_id = " + newCategoryId +
                         ", amount = " + amount + ", type = " + type +
                         ", note = " + DatabaseUtils.sqlEscapeString(note) +
                         ", date = " + calendar.getTimeInMillis() + " where id = " + id);
@@ -392,31 +396,25 @@ public class MainActivity extends AppCompatActivity {
         dlgXoa.show();
     }
 
-    //phan chung cua form them va sua: luoi danh muc, chon ngay, nut quay lai
-    private CategoryGridAdapter khoiTaoForm(Dialog dialog, Calendar calendar) {
+    //phan chung cua form them va sua: o chon danh muc, chon ngay, nut quay lai
+    private Spinner khoiTaoForm(Dialog dialog, Calendar calendar) {
         RadioGroup radType = dialog.findViewById(R.id.radType);
         RadioButton radIncome = dialog.findViewById(R.id.radIncome);
         EditText txtAmount = dialog.findViewById(R.id.txtAmount);
         TextView lblDate = dialog.findViewById(R.id.lblDate);
-        GridView grdCategory = dialog.findViewById(R.id.grdCategory);
+        Spinner spnCategory = dialog.findViewById(R.id.spnCategory);
 
         ArrayList<Category> listCategory = new ArrayList<>();
-        CategoryGridAdapter grid = new CategoryGridAdapter(this, R.layout.layout_category_chon, listCategory);
-        grdCategory.setAdapter(grid);
-        grdCategory.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                grid.setSelectedId(listCategory.get(position).getId());
-            }
-        });
+        CategorySpinnerAdapter categoryAdapter = new CategorySpinnerAdapter(this, R.layout.layout_category_chon, listCategory);
+        spnCategory.setAdapter(categoryAdapter);
 
         //tu them dau cham khi go so tien
         MoneyFormat.addSeparator(txtAmount);
-        hienThiDanhMuc(listCategory, grid, radIncome.isChecked());
+        hienThiDanhMuc(listCategory, spnCategory, radIncome.isChecked());
         radType.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(RadioGroup group, int checkedId) {
-                hienThiDanhMuc(listCategory, grid, radIncome.isChecked());
+                hienThiDanhMuc(listCategory, spnCategory, radIncome.isChecked());
             }
         });
 
@@ -445,11 +443,11 @@ public class MainActivity extends AppCompatActivity {
                 dialog.dismiss();
             }
         });
-        return grid;
+        return spnCategory;
     }
 
-    //lay cac danh muc dung loai thu/chi, mac dinh chon o dau tien
-    private void hienThiDanhMuc(ArrayList<Category> listCategory, CategoryGridAdapter grid, boolean income) {
+    //lay cac danh muc dung loai thu/chi, mac dinh chon muc dau tien
+    private void hienThiDanhMuc(ArrayList<Category> listCategory, Spinner spnCategory, boolean income) {
         int type = income ? Category.TYPE_INCOME : Category.TYPE_EXPENSE;
         Cursor rs = database.retrieveData("select id, user_id, name, type from categories" +
                 " where user_id = " + userId + " and type = " + type + " order by id");
@@ -459,7 +457,14 @@ public class MainActivity extends AppCompatActivity {
             listCategory.add(category);
         }
         rs.close();
-        grid.setSelectedId(listCategory.isEmpty() ? 0 : listCategory.get(0).getId());
+        ((CategorySpinnerAdapter) spnCategory.getAdapter()).notifyDataSetChanged();
+        spnCategory.setSelection(0);
+    }
+
+    //id danh muc dang chon trong o tha xuong
+    private int layDanhMucDaChon(Spinner spnCategory) {
+        CategorySpinnerAdapter categoryAdapter = (CategorySpinnerAdapter) spnCategory.getAdapter();
+        return categoryAdapter.getCategoryId(spnCategory.getSelectedItemPosition());
     }
 
     private void displayDialogDangXuat() {

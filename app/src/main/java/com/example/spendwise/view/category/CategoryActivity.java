@@ -65,8 +65,24 @@ public class CategoryActivity extends AppCompatActivity {
             }
         });
 
-        EditText txtName = findViewById(R.id.txtName);
         Button btnThem = findViewById(R.id.btnThem);
+        btnThem.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                displayDialogThem();
+            }
+        });
+    }
+
+    //method nay dung de hien thi hop thoai them danh muc
+    private void displayDialogThem() {
+        Dialog dialog = new Dialog(this);
+        dialog.setContentView(R.layout.dialog_them_category);
+
+        EditText txtName = dialog.findViewById(R.id.txtName);
+        Button btnThem = dialog.findViewById(R.id.btnThem);
+        Button btnHuy = dialog.findViewById(R.id.btnHuy);
+
         btnThem.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -80,11 +96,22 @@ public class CategoryActivity extends AppCompatActivity {
                         userId + ", " + DatabaseUtils.sqlEscapeString(name) + ", " + loaiDangChon() + ")");
                 Toast.makeText(getApplicationContext(), "Thêm danh mục thành công !",
                         Toast.LENGTH_SHORT).show();
-                txtName.setText("");
+                //dong hop thoai
+                dialog.dismiss();
                 //refresh lai danh sach du lieu
                 hienThiDanhSach();
             }
         });
+
+        btnHuy.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+            }
+        });
+
+        dialog.show();
+        dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
     private void createDatabase() {

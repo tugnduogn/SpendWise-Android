@@ -139,7 +139,7 @@ public class BudgetActivity extends AppCompatActivity {
         int percent = limit > 0 ? (int) Math.round(spent * 100.0 / limit) : 0;
         lblPeriod.setText(period.getLabel());
         lblMonthLimit.setText(limit > 0 ? MoneyFormat.format(limit) : "Chưa đặt");
-        lblMonthSpent.setText("Đã chi " + MoneyFormat.format(spent) + (limit > 0 ? " (" + percent + "%)" : ""));
+        lblMonthSpent.setText("Đã chi " + MoneyFormat.format(spent));
         lblRemain.setText(MoneyFormat.format(Math.max(limit - tongHanMuc(), 0)));
         prgMonth.setProgressTintList(ColorStateList.valueOf(
                 getColor(limit > 0 && spent > limit ? R.color.sw_danger : R.color.sw_income)));

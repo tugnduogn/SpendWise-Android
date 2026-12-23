@@ -5,35 +5,37 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.example.spendwise.R;
 import com.example.spendwise.entity.Category;
-import com.example.spendwise.util.CategoryIcon;
 
 import java.util.List;
 
-//o chon danh muc trong form giao dich
-public class CategoryGridAdapter extends BaseAdapter {
+//o tha xuong chon danh muc trong form giao dich
+public class CategorySpinnerAdapter extends BaseAdapter {
     private Context context;
     private int layout;
     private List<Category> listCategory;
-    private int selectedId;
 
-    public CategoryGridAdapter(Context context, int layout, List<Category> listCategory) {
+    public CategorySpinnerAdapter(Context context, int layout, List<Category> listCategory) {
         this.context = context;
         this.layout = layout;
         this.listCategory = listCategory;
     }
 
-    public int getSelectedId() {
-        return selectedId;
+    //id cua danh muc o vi tri position, tra ve 0 neu khong co
+    public int getCategoryId(int position) {
+        if (position < 0 || position >= listCategory.size()) return 0;
+        return listCategory.get(position).getId();
     }
 
-    public void setSelectedId(int selectedId) {
-        this.selectedId = selectedId;
-        notifyDataSetChanged();
+    //vi tri cua danh muc co id cho truoc
+    public int getPosition(int categoryId) {
+        for (int i = 0; i < listCategory.size(); i++) {
+            if (listCategory.get(i).getId() == categoryId) return i;
+        }
+        return 0;
     }
 
     @Override
@@ -52,7 +54,6 @@ public class CategoryGridAdapter extends BaseAdapter {
     }
 
     private class ViewHolder {
-        ImageView imgIcon;
         TextView lblName;
     }
 
@@ -64,7 +65,6 @@ public class CategoryGridAdapter extends BaseAdapter {
             holder = new ViewHolder();
             LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
             view = inflater.inflate(layout, null);
-            holder.imgIcon = view.findViewById(R.id.imgIcon);
             holder.lblName = view.findViewById(R.id.lblName);
             view.setTag(holder);
         } else {
@@ -72,10 +72,7 @@ public class CategoryGridAdapter extends BaseAdapter {
         }
 
         //thiet lap gia tri cho item tren list
-        Category category = listCategory.get(i);
-        holder.lblName.setText(category.getName());
-        holder.imgIcon.setImageResource(CategoryIcon.get(category.getName()));
-        view.setActivated(category.getId() == selectedId);
+        holder.lblName.setText(listCategory.get(i).getName());
 
         return view;
     }
