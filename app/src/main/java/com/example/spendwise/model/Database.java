@@ -35,7 +35,6 @@ public class Database extends SQLiteOpenHelper {
         return database.rawQuery(sql, null);
     }
 
-    //tao 5 bang cua app neu chua co
     public void createTables() {
         //tai khoan nguoi dung
         executeSQL("CREATE TABLE IF NOT EXISTS users(id integer primary key autoincrement," +

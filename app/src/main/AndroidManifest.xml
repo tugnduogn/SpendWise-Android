@@ -36,6 +36,23 @@
         <activity
             android:name=".view.report.ReportActivity"
             android:exported="false" />
+        <activity
+            android:name=".view.home.ThemTransactionActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".view.home.SuaTransactionActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".view.category.ThemCategoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".view.category.SuaCategoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".view.budget.HanMucActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

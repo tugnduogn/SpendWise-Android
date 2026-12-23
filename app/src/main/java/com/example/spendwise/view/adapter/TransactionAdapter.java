@@ -1,6 +1,7 @@
 package com.example.spendwise.view.adapter;
 
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +13,7 @@ import com.example.spendwise.entity.Transaction;
 import com.example.spendwise.util.DateUtils;
 import com.example.spendwise.util.MoneyFormat;
 import com.example.spendwise.view.home.MainActivity;
+import com.example.spendwise.view.home.SuaTransactionActivity;
 
 import java.util.List;
 
@@ -82,8 +84,15 @@ public class TransactionAdapter extends BaseAdapter {
         view.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                //goi method de hien thi hop thoai cap nhat giao dich
-                context.displayDialogCapNhat(id, categoryId, amount, type, note, date);
+                //mo man sua giao dich, gui kem thong tin cua dong duoc chon
+                Intent it = new Intent(context, SuaTransactionActivity.class);
+                it.putExtra("id", id);
+                it.putExtra("categoryId", categoryId);
+                it.putExtra("amount", amount);
+                it.putExtra("type", type);
+                it.putExtra("note", note);
+                it.putExtra("date", date);
+                context.startActivity(it);
             }
         });
 

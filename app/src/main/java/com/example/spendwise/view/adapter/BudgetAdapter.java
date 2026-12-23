@@ -93,7 +93,7 @@ public class BudgetAdapter extends BaseAdapter {
         view.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                context.displayDialogHanMuc(categoryId, name, limit);
+                context.moManHanMuc(categoryId, name, limit);
             }
         });
 

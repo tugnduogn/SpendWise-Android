@@ -1,14 +1,11 @@
 package com.example.spendwise.view.category;
 
-import android.app.Dialog;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.database.Cursor;
-import android.database.DatabaseUtils;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -48,7 +45,6 @@ public class CategoryActivity extends AppCompatActivity {
 
         //tao CSDL va tao bang
         createDatabase();
-        hienThiDanhSach();
 
         RadioGroup radType = findViewById(R.id.radType);
         radType.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
@@ -69,49 +65,27 @@ public class CategoryActivity extends AppCompatActivity {
         btnThem.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                displayDialogThem();
+                Intent it = new Intent(CategoryActivity.this, ThemCategoryActivity.class);
+                it.putExtra("type", loaiDangChon());
+                startActivity(it);
             }
         });
     }
 
-    //method nay dung de hien thi hop thoai them danh muc
-    private void displayDialogThem() {
-        Dialog dialog = new Dialog(this);
-        dialog.setContentView(R.layout.dialog_them_category);
+    //nap lai khi quay ve tu man them / sua
+    @Override
+    protected void onResume() {
+        super.onResume();
+        hienThiDanhSach();
+    }
 
-        EditText txtName = dialog.findViewById(R.id.txtName);
-        Button btnThem = dialog.findViewById(R.id.btnThem);
-        Button btnHuy = dialog.findViewById(R.id.btnHuy);
-
-        btnThem.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                String name = txtName.getText().toString().trim();
-                //validate du lieu
-                if (!hopLe(txtName, name, 0)) {
-                    return;
-                }
-                //them danh muc moi vao CSDL
-                database.executeSQL("insert into categories(user_id, name, type) values(" +
-                        userId + ", " + DatabaseUtils.sqlEscapeString(name) + ", " + loaiDangChon() + ")");
-                Toast.makeText(getApplicationContext(), "Thêm danh mục thành công !",
-                        Toast.LENGTH_SHORT).show();
-                //dong hop thoai
-                dialog.dismiss();
-                //refresh lai danh sach du lieu
-                hienThiDanhSach();
-            }
-        });
-
-        btnHuy.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                dialog.dismiss();
-            }
-        });
-
-        dialog.show();
-        dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    //mo man sua, public de Adapter goi duoc
+    public void moManSua(int id, String name) {
+        Intent it = new Intent(this, SuaCategoryActivity.class);
+        it.putExtra("id", id);
+        it.putExtra("name", name);
+        it.putExtra("type", loaiDangChon());
+        startActivity(it);
     }
 
     private void createDatabase() {
@@ -148,67 +122,6 @@ public class CategoryActivity extends AppCompatActivity {
         rs.close();
 
         adapter.notifyDataSetChanged();
-    }
-
-    //ten khong duoc trong va khong trung voi danh muc khac cung loai
-    private boolean hopLe(EditText txtName, String name, int id) {
-        if (name.equals("")) {
-            Toast.makeText(getApplicationContext(), "Bạn cần nhập tên danh mục !",
-                    Toast.LENGTH_SHORT).show();
-            txtName.requestFocus();
-            return false;
-        }
-        for (Category category : listCategory) {
-            if (category.getId() != id && category.getName().equalsIgnoreCase(name)) {
-                Toast.makeText(getApplicationContext(), "Danh mục này đã có !",
-                        Toast.LENGTH_SHORT).show();
-                txtName.requestFocus();
-                return false;
-            }
-        }
-        return true;
-    }
-
-    //method nay dung de hien thi hop thoai cap nhat
-    public void displayDialogCapNhat(int id, String name) {
-        Dialog dialog = new Dialog(this);
-        dialog.setContentView(R.layout.dialog_sua_category);
-
-        EditText txtName = dialog.findViewById(R.id.txtName);
-        Button btnSua = dialog.findViewById(R.id.btnSua);
-        Button btnHuy = dialog.findViewById(R.id.btnHuy);
-
-        //hien thi thong tin ban ghi duoc chon
-        txtName.setText(name);
-
-        btnSua.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                String ten = txtName.getText().toString().trim();
-                if (!hopLe(txtName, ten, id)) {
-                    return;
-                }
-                //thuc thi cau lenh update
-                database.executeSQL("update categories set name = " + DatabaseUtils.sqlEscapeString(ten) +
-                        " where id = " + id);
-                Toast.makeText(getApplicationContext(), "Cập nhật danh mục thành công !",
-                        Toast.LENGTH_SHORT).show();
-                //dong hop thoai
-                dialog.dismiss();
-                //refresh lai danh sach du lieu
-                hienThiDanhSach();
-            }
-        });
-
-        btnHuy.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                dialog.dismiss();
-            }
-        });
-
-        dialog.show();
-        dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
     //method nay dung de hien thi hop thoai xoa

@@ -15,10 +15,4 @@
         <item name="android:windowBackground">@color/white</item>
         <item name="android:statusBarColor">@color/white</item>
         <item name="android:windowLightStatusBar">true</item>
-    </style>
-
-    <!-- Dialog toan man hinh cho form them/sua giao dich -->
-    <style name="Theme.SpendWise.FullDialog" parent="Theme.SpendWise">
-        <item name="android:windowIsFloating">false</item>
-    </style>
-</resources>
+    </style></resources>

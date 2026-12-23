@@ -1,15 +1,10 @@
 package com.example.spendwise.view.budget;
 
-import android.app.Dialog;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -64,7 +59,6 @@ public class BudgetActivity extends AppCompatActivity {
 
         //tao CSDL va tao bang
         createDatabase();
-        hienThiDanhSach();
 
         findViewById(R.id.imgBack).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -92,9 +86,36 @@ public class BudgetActivity extends AppCompatActivity {
         header.findViewById(R.id.imgEditMonth).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                displayDialogNganSachThang();
+                moManNhapTien(0, "", nganSachThang());
             }
         });
+    }
+
+    //nap lai khi quay ve tu man nhap so tien
+    @Override
+    protected void onResume() {
+        super.onResume();
+        hienThiDanhSach();
+    }
+
+    //public de Adapter goi duoc
+    public void moManHanMuc(int categoryId, String name, long oldLimit) {
+        if (nganSachThang() == 0) {
+            Toast.makeText(getApplicationContext(), "Bạn cần đặt ngân sách cả tháng trước !",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        moManNhapTien(categoryId, name, oldLimit);
+    }
+
+    //categoryId = 0 la dat ngan sach ca thang
+    private void moManNhapTien(int categoryId, String name, long amount) {
+        Intent it = new Intent(this, HanMucActivity.class);
+        it.putExtra("categoryId", categoryId);
+        it.putExtra("name", name);
+        it.putExtra("amount", amount);
+        it.putExtra("time", period.getTime());
+        startActivity(it);
     }
 
     private void createDatabase() {
@@ -170,122 +191,5 @@ public class BudgetActivity extends AppCompatActivity {
         long total = rs.getLong(0);
         rs.close();
         return total;
-    }
-
-    //ngan sach thang khong duoc nho hon tong han muc da chia
-    private void displayDialogNganSachThang() {
-        long assigned = tongHanMuc();
-        Dialog dialog = taoDialog("Ngân sách " + period.getLabel().toLowerCase(), nganSachThang());
-        EditText txtAmount = dialog.findViewById(R.id.txtAmount);
-
-        dialog.findViewById(R.id.btnLuu).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                long amount = MoneyFormat.parse(txtAmount.getText().toString());
-                if (amount == 0) {
-                    baoLoi(dialog, "Bạn cần nhập số tiền lớn hơn 0.");
-                    return;
-                }
-                if (amount < assigned) {
-                    baoLoi(dialog, "Đã chia cho danh mục " + MoneyFormat.format(assigned)
-                            + ". Đặt tối thiểu bằng số này.");
-                    return;
-                }
-                //moi thang chi co 1 dong nen dung insert or replace
-                database.executeSQL("insert or replace into budget_month(user_id, amount_limit, month, year)" +
-                        " values(" + userId + ", " + amount + ", " + period.getMonth() + ", " +
-                        period.getYear() + ")");
-                Toast.makeText(getApplicationContext(), "Đã lưu !", Toast.LENGTH_SHORT).show();
-                dialog.dismiss();
-                hienThiDanhSach();
-            }
-        });
-    }
-
-    //public de Adapter goi duoc
-    public void displayDialogHanMuc(int categoryId, String name, long oldLimit) {
-        long monthLimit = nganSachThang();
-        if (monthLimit == 0) {
-            Toast.makeText(getApplicationContext(), "Bạn cần đặt ngân sách cả tháng trước !",
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-        //phan con lai co the dat cho danh muc nay
-        long max = monthLimit - tongHanMuc() + oldLimit;
-
-        Dialog dialog = taoDialog("Hạn mức " + name, oldLimit);
-        EditText txtAmount = dialog.findViewById(R.id.txtAmount);
-
-        dialog.findViewById(R.id.btnLuu).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                long amount = MoneyFormat.parse(txtAmount.getText().toString());
-                if (amount > max) {
-                    baoLoi(dialog, "Vượt ngân sách tháng. Đặt tối đa " + MoneyFormat.format(Math.max(max, 0)) + ".");
-                    return;
-                }
-                //de trong hoac 0 la bo han muc
-                if (amount == 0) {
-                    database.executeSQL("delete from budgets where category_id = " + categoryId +
-                            " and month = " + period.getMonth() + " and year = " + period.getYear());
-                } else {
-                    database.executeSQL("insert or replace into budgets(user_id, category_id, amount_limit," +
-                            " month, year) values(" + userId + ", " + categoryId + ", " + amount + ", " +
-                            period.getMonth() + ", " + period.getYear() + ")");
-                }
-                Toast.makeText(getApplicationContext(), "Đã lưu !", Toast.LENGTH_SHORT).show();
-                dialog.dismiss();
-                hienThiDanhSach();
-            }
-        });
-    }
-
-    //hop thoai nhap so tien, dung chung cho ngan sach thang va han muc danh muc
-    private Dialog taoDialog(String title, long amount) {
-        Dialog dialog = new Dialog(this);
-        dialog.setContentView(R.layout.dialog_han_muc);
-
-        TextView lblTitle = dialog.findViewById(R.id.lblTitle);
-        EditText txtAmount = dialog.findViewById(R.id.txtAmount);
-        TextView lblError = dialog.findViewById(R.id.lblError);
-        Button btnHuy = dialog.findViewById(R.id.btnHuy);
-
-        lblTitle.setText(title);
-        MoneyFormat.addSeparator(txtAmount);
-        if (amount > 0) {
-            txtAmount.setText(MoneyFormat.number(amount));
-            txtAmount.setSelection(txtAmount.length());
-        }
-        //sua so tien thi an thong bao loi
-        txtAmount.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                lblError.setVisibility(View.GONE);
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-            }
-        });
-
-        btnHuy.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                dialog.dismiss();
-            }
-        });
-        dialog.show();
-        dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        return dialog;
-    }
-
-    private void baoLoi(Dialog dialog, String message) {
-        TextView lblError = dialog.findViewById(R.id.lblError);
-        lblError.setText(message);
-        lblError.setVisibility(View.VISIBLE);
     }
 }

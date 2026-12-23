@@ -74,7 +74,7 @@ public class CategoryAdapter extends BaseAdapter {
         holder.imgEdit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                context.displayDialogCapNhat(id, name);
+                context.moManSua(id, name);
             }
         });
 
