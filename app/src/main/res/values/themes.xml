@@ -1,12 +1,24 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.SpendWise" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#FFFFFFFF</color>
+    <color name="sw_primary">#1976D2</color>
+    <color name="sw_border">#CCCCCC</color>
+    <color name="sw_text">#000000</color>
+    <color name="sw_sub">#666666</color>
+    <color name="sw_income">#2E7D32</color>
+    <color name="sw_expense">#D32F2F</color>
+    <color name="sw_danger">#D32F2F</color>
+
+    <!-- App chi dung giao dien sang -->
+    <style name="Theme.SpendWise" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorAccent">@color/sw_primary</item>
+        <item name="android:windowBackground">@color/white</item>
+        <item name="android:statusBarColor">@color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
-    <style name="Theme.SpendWise" parent="Base.Theme.SpendWise" />
-
-    <!-- Man hinh co ActionBar de hien OptionMenu -->
-    <style name="Theme.SpendWise.ActionBar" parent="Theme.Material3.DayNight" />
+    <!-- Dialog toan man hinh cho form them/sua giao dich -->
+    <style name="Theme.SpendWise.FullDialog" parent="Theme.SpendWise">
+        <item name="android:windowIsFloating">false</item>
+    </style>
 </resources>

@@ -10,6 +10,7 @@ import android.widget.TextView;
 
 import com.example.spendwise.R;
 import com.example.spendwise.entity.Category;
+import com.example.spendwise.util.CategoryIcon;
 import com.example.spendwise.view.category.CategoryActivity;
 
 import java.util.List;
@@ -27,7 +28,7 @@ public class CategoryAdapter extends BaseAdapter {
 
     @Override
     public int getCount() {
-        return listCategory.size();
+        return this.listCategory.size();
     }
 
     @Override
@@ -41,8 +42,8 @@ public class CategoryAdapter extends BaseAdapter {
     }
 
     private class ViewHolder {
-        TextView lblName, lblType;
-        ImageView imgEdit, imgDelete;
+        TextView lblName;
+        ImageView imgIcon, imgEdit, imgDelete;
     }
 
     @Override
@@ -53,8 +54,8 @@ public class CategoryAdapter extends BaseAdapter {
             holder = new ViewHolder();
             LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
             view = inflater.inflate(layout, null);
+            holder.imgIcon = view.findViewById(R.id.imgIcon);
             holder.lblName = view.findViewById(R.id.lblName);
-            holder.lblType = view.findViewById(R.id.lblType);
             holder.imgEdit = view.findViewById(R.id.imgEdit);
             holder.imgDelete = view.findViewById(R.id.imgDelete);
             view.setTag(holder);
@@ -64,16 +65,19 @@ public class CategoryAdapter extends BaseAdapter {
 
         //thiet lap gia tri cho item tren list
         Category category = listCategory.get(i);
-        holder.lblName.setText(category.getName());
-        boolean income = category.getType() == Category.TYPE_INCOME;
-        holder.lblType.setText(income ? "Thu nhập" : "Chi tiêu");
-        holder.lblType.setTextColor(context.getColor(income ? R.color.sw_income : R.color.sw_expense));
+
+        //lay ve thong tin cua ban ghi
+        int id = category.getId();
+        String name = category.getName();
+
+        holder.lblName.setText(name);
+        holder.imgIcon.setImageResource(CategoryIcon.get(name));
 
         //xu ly event cho Image Edit cho tung dong
         holder.imgEdit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                context.displayDialogCapNhat(category);
+                context.displayDialogCapNhat(id, name);
             }
         });
 
@@ -81,7 +85,7 @@ public class CategoryAdapter extends BaseAdapter {
         holder.imgDelete.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                context.displayDialogXoa(category.getId(), category.getName());
+                context.displayDialogXoa(id, name);
             }
         });
 

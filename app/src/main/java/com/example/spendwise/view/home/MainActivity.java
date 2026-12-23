@@ -4,35 +4,39 @@ import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
+import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.DatePicker;
 import android.widget.EditText;
+import android.widget.GridView;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.spendwise.R;
 import com.example.spendwise.entity.Category;
 import com.example.spendwise.entity.Transaction;
-import com.example.spendwise.model.CategoryModel;
-import com.example.spendwise.model.TransactionModel;
+import com.example.spendwise.model.Database;
 import com.example.spendwise.util.DateUtils;
+import com.example.spendwise.util.MoneyFormat;
+import com.example.spendwise.util.Period;
 import com.example.spendwise.util.SessionManager;
+import com.example.spendwise.view.adapter.CategoryGridAdapter;
 import com.example.spendwise.view.adapter.TransactionAdapter;
+import com.example.spendwise.view.auth.LoginActivity;
+import com.example.spendwise.view.budget.BudgetActivity;
 import com.example.spendwise.view.category.CategoryActivity;
+import com.example.spendwise.view.report.ReportActivity;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -41,190 +45,342 @@ public class MainActivity extends AppCompatActivity {
     ListView lstTransaction;
     ArrayList<Transaction> listTransaction;
     TransactionAdapter adapter;
-    TransactionModel transactionModel;
-    CategoryModel categoryModel;
+    Database database;
     int userId;
+    Period period;
 
-    //danh muc dang hien trong Spinner cua hop thoai
-    private ArrayList<Category> listSpinner;
+    TextView lblFullName, lblPeriod, lblBalance, lblIncome, lblExpense, lblWarning, lblEmpty;
+    ImageView imgNext;
+    View layoutWarning;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        userId = SessionManager.getUserId(this);
-        categoryModel = new CategoryModel(this);
-        transactionModel = new TransactionModel(this);
-
         lstTransaction = findViewById(R.id.lstTransaction);
+        lblFullName = findViewById(R.id.lblFullName);
+        lblPeriod = findViewById(R.id.lblPeriod);
+        lblBalance = findViewById(R.id.lblBalance);
+        lblIncome = findViewById(R.id.lblIncome);
+        lblExpense = findViewById(R.id.lblExpense);
+        lblWarning = findViewById(R.id.lblWarning);
+        lblEmpty = findViewById(R.id.lblEmpty);
+        layoutWarning = findViewById(R.id.layoutWarning);
+        imgNext = findViewById(R.id.imgNext);
+
+        //tao CSDL va tao bang
+        createDatabase();
+
+        userId = SessionManager.getUserId(this);
+        //chua dang nhap thi ve man dang nhap
+        if (!hienThiTenNguoiDung()) {
+            dangXuat();
+            return;
+        }
+
+        period = new Period(Period.MONTH, System.currentTimeMillis());
         listTransaction = new ArrayList<>();
         adapter = new TransactionAdapter(this, R.layout.layout_transaction_chitiet, listTransaction);
         //do du lieu len ListView
         lstTransaction.setAdapter(adapter);
+
+        xuLySuKien();
+    }
+
+    private void createDatabase() {
+        //tao database co ten la spendwise voi version = 1
+        database = new Database(this, "spendwise.sqlite", null, 1);
+        //tao bang
+        database.createTables();
+    }
+
+    //tra ve false neu khong tim thay tai khoan
+    private boolean hienThiTenNguoiDung() {
+        Cursor rs = database.retrieveData("select full_name from users where id = " + userId);
+        boolean found = rs.moveToNext();
+        if (found) {
+            lblFullName.setText(rs.getString(0));
+        }
+        rs.close();
+        return found;
+    }
+
+    private void xuLySuKien() {
+        findViewById(R.id.imgAdd).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                displayDialogThem();
+            }
+        });
+
+        RadioGroup radPeriod = findViewById(R.id.radPeriod);
+        radPeriod.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(RadioGroup group, int checkedId) {
+                if (checkedId == R.id.radDay) {
+                    period.setMode(Period.DAY);
+                } else if (checkedId == R.id.radWeek) {
+                    period.setMode(Period.WEEK);
+                } else {
+                    period.setMode(Period.MONTH);
+                }
+                hienThiDanhSach();
+            }
+        });
+
+        findViewById(R.id.imgPrev).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                period.move(-1);
+                hienThiDanhSach();
+            }
+        });
+
+        imgNext.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                period.move(1);
+                hienThiDanhSach();
+            }
+        });
+
+        findViewById(R.id.btnReport).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent it = new Intent(MainActivity.this, ReportActivity.class);
+                it.putExtra("mode", period.getMode());
+                it.putExtra("time", period.getTime());
+                startActivity(it);
+            }
+        });
+
+        findViewById(R.id.btnBudget).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent it = new Intent(MainActivity.this, BudgetActivity.class);
+                it.putExtra("time", period.getTime());
+                startActivity(it);
+            }
+        });
+
+        findViewById(R.id.btnCategory).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent it = new Intent(MainActivity.this, CategoryActivity.class);
+                startActivity(it);
+            }
+        });
+
+        findViewById(R.id.imgLogout).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                displayDialogDangXuat();
+            }
+        });
     }
 
     //nap lai moi khi quay ve man hinh (ten danh muc co the vua doi)
     @Override
     protected void onResume() {
         super.onResume();
-        hienThiDanhSach();
+        if (adapter != null) {
+            hienThiDanhSach();
+        }
     }
 
+    //method chuyen dung de refresh lai du lieu cua ListView
+    //sau khi ta thuc hien cac thao tac CRUD
     private void hienThiDanhSach() {
+        long from = period.getFrom();
+        long to = period.getTo();
+
+        //truy van du lieu
+        Cursor rs = database.retrieveData("select id, user_id, category_id, amount, type, note, date" +
+                " from transactions where user_id = " + userId +
+                " and date between " + from + " and " + to +
+                " order by date desc, id desc");
+        //xoa het du lieu cu truoc khi fill du lieu moi
         listTransaction.clear();
-        listTransaction.addAll(transactionModel.getAll(userId));
+        long income = 0;
+        long expense = 0;
+        //duyet qua tap ban ghi de lay du lieu
+        while (rs.moveToNext()) {
+            int id = rs.getInt(0);
+            int categoryId = rs.getInt(2);
+            long amount = rs.getLong(3);
+            int type = rs.getInt(4);
+            String note = rs.getString(5);
+            long date = rs.getLong(6);
+
+            //khoi tao doi tuong Transaction
+            Transaction transaction = new Transaction(id, userId, categoryId, amount, type, note, date);
+            //them doi tuong Transaction vao ArrayList
+            listTransaction.add(transaction);
+
+            if (type == Category.TYPE_INCOME) {
+                income += amount;
+            } else {
+                expense += amount;
+            }
+        }
+        rs.close();
         adapter.notifyDataSetChanged();
+
+        lblPeriod.setText(period.getLabel());
+        lblIncome.setText(MoneyFormat.format(income));
+        lblExpense.setText(MoneyFormat.format(expense));
+        lblBalance.setText(MoneyFormat.format(income - expense));
+        lblEmpty.setVisibility(listTransaction.isEmpty() ? View.VISIBLE : View.GONE);
+        imgNext.setEnabled(!period.isLatest());
+        imgNext.setAlpha(period.isLatest() ? 0.3f : 1f);
+
+        //canh bao chi vuot thu chi hien khi xem theo thang
+        boolean over = period.getMode() == Period.MONTH && expense > income;
+        layoutWarning.setVisibility(over ? View.VISIBLE : View.GONE);
+        lblWarning.setText("Chi vượt thu " + MoneyFormat.format(expense - income));
     }
 
     public String getCategoryName(int categoryId) {
-        Category category = categoryModel.getById(categoryId, userId);
-        return category == null ? "" : category.getName();
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_main, menu);
-        return super.onCreateOptionsMenu(menu);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.mnuThemGiaoDich) {
-            displayDialogThem();
-        } else if (item.getItemId() == R.id.mnuDanhMuc) {
-            Intent it = new Intent(MainActivity.this, CategoryActivity.class);
-            startActivity(it);
+        Cursor rs = database.retrieveData("select name from categories where id = " + categoryId);
+        String name = "";
+        if (rs.moveToNext()) {
+            name = rs.getString(0);
         }
-        return super.onOptionsItemSelected(item);
+        rs.close();
+        return name;
     }
 
+    //method nay dung de hien thi hop thoai them giao dich
     private void displayDialogThem() {
-        if (categoryModel.getAll(userId).isEmpty()) {
-            thongBao("Bạn cần thêm danh mục trước !");
-            return;
-        }
-        Dialog dialog = new Dialog(this);
+        Dialog dialog = new Dialog(this, R.style.Theme_SpendWise_FullDialog);
         dialog.setContentView(R.layout.dialog_them_transaction);
 
-        RadioGroup radType = dialog.findViewById(R.id.radType);
-        RadioButton radIncome = dialog.findViewById(R.id.radIncome);
-        Spinner spnCategory = dialog.findViewById(R.id.spnCategory);
+        Calendar calendar = Calendar.getInstance();
+        CategoryGridAdapter grid = khoiTaoForm(dialog, calendar);
+
         EditText txtAmount = dialog.findViewById(R.id.txtAmount);
         EditText txtNote = dialog.findViewById(R.id.txtNote);
-        TextView lblDate = dialog.findViewById(R.id.lblDate);
+        RadioButton radIncome = dialog.findViewById(R.id.radIncome);
         Button btnThem = dialog.findViewById(R.id.btnThem);
-        Button btnHuy = dialog.findViewById(R.id.btnHuy);
-
-        Calendar calendar = Calendar.getInstance();
-        chonNgay(lblDate, calendar);
-
-        napSpinner(spnCategory, Category.TYPE_EXPENSE);
-        radType.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(RadioGroup group, int checkedId) {
-                napSpinner(spnCategory, radIncome.isChecked() ? Category.TYPE_INCOME : Category.TYPE_EXPENSE);
-            }
-        });
 
         btnThem.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Transaction transaction = docDuLieu(0, spnCategory, txtAmount, txtNote, radIncome, calendar);
-                if (transaction == null) {
+                //validate du lieu trong hop thoai
+                long amount = MoneyFormat.parse(txtAmount.getText().toString());
+                if (amount == 0) {
+                    Toast.makeText(getApplicationContext(), "Bạn cần nhập số tiền lớn hơn 0 !",
+                            Toast.LENGTH_SHORT).show();
+                    txtAmount.requestFocus();
                     return;
                 }
-                transactionModel.insert(transaction);
-                thongBao("Thêm giao dịch thành công !");
+                int categoryId = grid.getSelectedId();
+                if (categoryId == 0) {
+                    Toast.makeText(getApplicationContext(), "Chưa có danh mục loại này, hãy thêm danh mục trước !",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                int type = radIncome.isChecked() ? Category.TYPE_INCOME : Category.TYPE_EXPENSE;
+                String note = txtNote.getText().toString().trim();
+
+                //them giao dich moi vao CSDL
+                database.executeSQL("insert into transactions(user_id, category_id, amount, type, note, date)" +
+                        " values(" + userId + ", " + categoryId + ", " + amount + ", " + type + ", " +
+                        DatabaseUtils.sqlEscapeString(note) + ", " + calendar.getTimeInMillis() + ")");
+                Toast.makeText(getApplicationContext(), "Thêm giao dịch thành công !",
+                        Toast.LENGTH_SHORT).show();
+
+                //dong hop thoai
                 dialog.dismiss();
+                //refresh lai danh sach du lieu
                 hienThiDanhSach();
             }
         });
-
-        btnHuy.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                dialog.dismiss();
-            }
-        });
-
         dialog.show();
-        dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
-    //public de Adapter goi duoc
-    public void displayDialogCapNhat(Transaction old) {
-        Dialog dialog = new Dialog(this);
+    //method nay dung de hien thi hop thoai cap nhat, public de Adapter goi duoc
+    public void displayDialogCapNhat(int id, int categoryId, long value, int oldType, String oldNote, long date) {
+        Dialog dialog = new Dialog(this, R.style.Theme_SpendWise_FullDialog);
         dialog.setContentView(R.layout.dialog_sua_transaction);
 
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(date);
+        CategoryGridAdapter grid = khoiTaoForm(dialog, calendar);
+
         RadioGroup radType = dialog.findViewById(R.id.radType);
-        RadioButton radExpense = dialog.findViewById(R.id.radExpense);
         RadioButton radIncome = dialog.findViewById(R.id.radIncome);
-        Spinner spnCategory = dialog.findViewById(R.id.spnCategory);
         EditText txtAmount = dialog.findViewById(R.id.txtAmount);
         EditText txtNote = dialog.findViewById(R.id.txtNote);
-        TextView lblDate = dialog.findViewById(R.id.lblDate);
         Button btnSua = dialog.findViewById(R.id.btnSua);
-        Button btnHuy = dialog.findViewById(R.id.btnHuy);
+        Button btnXoa = dialog.findViewById(R.id.btnXoa);
 
         //hien thi thong tin ban ghi duoc chon
-        if (old.getType() == Category.TYPE_INCOME) {
-            radIncome.setChecked(true);
-        } else {
-            radExpense.setChecked(true);
-        }
-        napSpinner(spnCategory, old.getType());
-        for (int i = 0; i < listSpinner.size(); i++) {
-            if (listSpinner.get(i).getId() == old.getCategoryId()) {
-                spnCategory.setSelection(i);
-            }
-        }
-        txtAmount.setText("" + old.getAmount());
-        txtNote.setText(old.getNote());
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(old.getDate());
-        chonNgay(lblDate, calendar);
-
-        radType.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(RadioGroup group, int checkedId) {
-                napSpinner(spnCategory, radIncome.isChecked() ? Category.TYPE_INCOME : Category.TYPE_EXPENSE);
-            }
-        });
+        radType.check(oldType == Category.TYPE_INCOME ? R.id.radIncome : R.id.radExpense);
+        txtAmount.setText(MoneyFormat.number(value));
+        txtAmount.setSelection(txtAmount.length());
+        txtNote.setText(oldNote);
+        grid.setSelectedId(categoryId);
 
         btnSua.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Transaction transaction = docDuLieu(old.getId(), spnCategory, txtAmount, txtNote, radIncome, calendar);
-                if (transaction == null) {
+                long amount = MoneyFormat.parse(txtAmount.getText().toString());
+                if (amount == 0) {
+                    Toast.makeText(getApplicationContext(), "Bạn cần nhập số tiền lớn hơn 0 !",
+                            Toast.LENGTH_SHORT).show();
+                    txtAmount.requestFocus();
                     return;
                 }
-                transactionModel.update(transaction);
-                thongBao("Cập nhật giao dịch thành công !");
+                if (grid.getSelectedId() == 0) {
+                    Toast.makeText(getApplicationContext(), "Chưa có danh mục loại này, hãy thêm danh mục trước !",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                int type = radIncome.isChecked() ? Category.TYPE_INCOME : Category.TYPE_EXPENSE;
+                String note = txtNote.getText().toString().trim();
+
+                //thuc thi cau lenh update
+                database.executeSQL("update transactions set category_id = " + grid.getSelectedId() +
+                        ", amount = " + amount + ", type = " + type +
+                        ", note = " + DatabaseUtils.sqlEscapeString(note) +
+                        ", date = " + calendar.getTimeInMillis() + " where id = " + id);
+                Toast.makeText(getApplicationContext(), "Cập nhật giao dịch thành công !",
+                        Toast.LENGTH_SHORT).show();
+
+                //dong hop thoai
                 dialog.dismiss();
+                //refresh lai danh sach du lieu
                 hienThiDanhSach();
             }
         });
 
-        btnHuy.setOnClickListener(new View.OnClickListener() {
+        btnXoa.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                dialog.dismiss();
+                String name = oldNote.equals("") ? getCategoryName(categoryId) : oldNote;
+                displayDialogXoa(id, name, dialog);
             }
         });
-
         dialog.show();
-        dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
-    public void displayDialogXoa(int id, String name) {
+    //method nay dung de hien thi hop thoai xoa giao dich
+    public void displayDialogXoa(int id, String name, Dialog form) {
+        //tao hop thoai AlertDialog
         AlertDialog.Builder dlgXoa = new AlertDialog.Builder(this);
+        //thiet lap cac button va message cho dialog
         dlgXoa.setMessage("Bạn có thực sự muốn xóa giao dịch " + name + " ?");
         dlgXoa.setPositiveButton("Có", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialogInterface, int i) {
-                transactionModel.delete(id, userId);
-                thongBao("Xóa giao dịch thành công !");
+                //thuc thi cau lenh delete
+                database.executeSQL("delete from transactions where id = " + id);
+                Toast.makeText(getApplicationContext(), "Xóa giao dịch thành công !",
+                        Toast.LENGTH_SHORT).show();
+                form.dismiss();
+                //refresh lai danh sach du lieu
                 hienThiDanhSach();
             }
         });
@@ -236,57 +392,97 @@ public class MainActivity extends AppCompatActivity {
         dlgXoa.show();
     }
 
-    //nap cac danh muc dung loai thu/chi vao Spinner
-    private void napSpinner(Spinner spinner, int type) {
-        listSpinner = categoryModel.getByType(userId, type);
-        ArrayList<String> names = new ArrayList<>();
-        for (Category category : listSpinner) {
-            names.add(category.getName());
-        }
-        ArrayAdapter<String> arrayAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, names);
-        arrayAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(arrayAdapter);
-    }
+    //phan chung cua form them va sua: luoi danh muc, chon ngay, nut quay lai
+    private CategoryGridAdapter khoiTaoForm(Dialog dialog, Calendar calendar) {
+        RadioGroup radType = dialog.findViewById(R.id.radType);
+        RadioButton radIncome = dialog.findViewById(R.id.radIncome);
+        EditText txtAmount = dialog.findViewById(R.id.txtAmount);
+        TextView lblDate = dialog.findViewById(R.id.lblDate);
+        GridView grdCategory = dialog.findViewById(R.id.grdCategory);
 
-    //hien thi ngay dang chon, bam vao thi mo DatePickerDialog
-    private void chonNgay(TextView lblDate, Calendar calendar) {
-        lblDate.setText(DateUtils.format(calendar.getTimeInMillis()));
+        ArrayList<Category> listCategory = new ArrayList<>();
+        CategoryGridAdapter grid = new CategoryGridAdapter(this, R.layout.layout_category_chon, listCategory);
+        grdCategory.setAdapter(grid);
+        grdCategory.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                grid.setSelectedId(listCategory.get(position).getId());
+            }
+        });
+
+        //tu them dau cham khi go so tien
+        MoneyFormat.addSeparator(txtAmount);
+        hienThiDanhMuc(listCategory, grid, radIncome.isChecked());
+        radType.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(RadioGroup group, int checkedId) {
+                hienThiDanhMuc(listCategory, grid, radIncome.isChecked());
+            }
+        });
+
+        //hien thi ngay dang chon, bam vao thi mo DatePickerDialog
+        lblDate.setText(DateUtils.format(calendar.getTimeInMillis(), "dd-MM-yyyy"));
         lblDate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                new DatePickerDialog(MainActivity.this, new DatePickerDialog.OnDateSetListener() {
+                DatePickerDialog picker = new DatePickerDialog(MainActivity.this, new DatePickerDialog.OnDateSetListener() {
                     @Override
                     public void onDateSet(DatePicker picker, int year, int month, int day) {
                         calendar.set(year, month, day);
-                        lblDate.setText(DateUtils.format(calendar.getTimeInMillis()));
+                        lblDate.setText(DateUtils.format(calendar.getTimeInMillis(), "dd-MM-yyyy"));
                     }
                 }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH),
-                        calendar.get(Calendar.DAY_OF_MONTH)).show();
+                        calendar.get(Calendar.DAY_OF_MONTH));
+                //khong ghi giao dich cho ngay tuong lai
+                picker.getDatePicker().setMaxDate(System.currentTimeMillis());
+                picker.show();
             }
         });
+
+        dialog.findViewById(R.id.imgBack).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+            }
+        });
+        return grid;
     }
 
-    //kiem tra du lieu tren hop thoai, tra ve null neu chua hop le
-    private Transaction docDuLieu(int id, Spinner spnCategory, EditText txtAmount, EditText txtNote,
-                                  RadioButton radIncome, Calendar calendar) {
-        int position = spnCategory.getSelectedItemPosition();
-        if (position < 0) {
-            thongBao("Chưa có danh mục loại này, hãy thêm danh mục trước !");
-            return null;
+    //lay cac danh muc dung loai thu/chi, mac dinh chon o dau tien
+    private void hienThiDanhMuc(ArrayList<Category> listCategory, CategoryGridAdapter grid, boolean income) {
+        int type = income ? Category.TYPE_INCOME : Category.TYPE_EXPENSE;
+        Cursor rs = database.retrieveData("select id, user_id, name, type from categories" +
+                " where user_id = " + userId + " and type = " + type + " order by id");
+        listCategory.clear();
+        while (rs.moveToNext()) {
+            Category category = new Category(rs.getInt(0), userId, rs.getString(2), rs.getInt(3));
+            listCategory.add(category);
         }
-        String value = txtAmount.getText().toString().trim();
-        if (value.equals("") || Long.parseLong(value) == 0) {
-            thongBao("Bạn cần nhập số tiền lớn hơn 0 !");
-            txtAmount.requestFocus();
-            return null;
-        }
-        int type = radIncome.isChecked() ? Category.TYPE_INCOME : Category.TYPE_EXPENSE;
-        return new Transaction(id, userId, listSpinner.get(position).getId(), Long.parseLong(value),
-                type, txtNote.getText().toString().trim(), calendar.getTimeInMillis());
+        rs.close();
+        grid.setSelectedId(listCategory.isEmpty() ? 0 : listCategory.get(0).getId());
     }
 
-    private void thongBao(String message) {
-        Toast.makeText(getApplicationContext(), message, Toast.LENGTH_SHORT).show();
+    private void displayDialogDangXuat() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setMessage("Bạn có muốn đăng xuất ?");
+        builder.setPositiveButton("Có", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialogInterface, int i) {
+                dangXuat();
+            }
+        });
+        builder.setNegativeButton("Không", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialogInterface, int i) {
+            }
+        });
+        builder.show();
+    }
+
+    private void dangXuat() {
+        SessionManager.logout(this);
+        Intent it = new Intent(this, LoginActivity.class);
+        startActivity(it);
+        finish();
     }
 }

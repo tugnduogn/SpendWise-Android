@@ -16,23 +16,23 @@ public class BudgetMonth {
         this.year = year;
     }
 
-    public int getId() {
-        return id;
-    }
+    public int getId() { return id; }
 
-    public int getUserId() {
-        return userId;
-    }
+    public void setId(int id) { this.id = id; }
 
-    public long getAmountLimit() {
-        return amountLimit;
-    }
+    public int getUserId() { return userId; }
 
-    public int getMonth() {
-        return month;
-    }
+    public void setUserId(int userId) { this.userId = userId; }
 
-    public int getYear() {
-        return year;
-    }
+    public long getAmountLimit() { return amountLimit; }
+
+    public void setAmountLimit(long amountLimit) { this.amountLimit = amountLimit; }
+
+    public int getMonth() { return month; }
+
+    public void setMonth(int month) { this.month = month; }
+
+    public int getYear() { return year; }
+
+    public void setYear(int year) { this.year = year; }
 }

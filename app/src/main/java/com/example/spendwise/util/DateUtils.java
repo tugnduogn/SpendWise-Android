@@ -7,6 +7,14 @@ import java.util.Locale;
 public class DateUtils {
 
     public static String format(long millis) {
-        return new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date(millis));
+        return format(millis, "dd/MM/yyyy");
+    }
+
+    public static String formatShort(long millis) {
+        return format(millis, "dd/MM");
+    }
+
+    public static String format(long millis, String pattern) {
+        return new SimpleDateFormat(pattern, Locale.getDefault()).format(new Date(millis));
     }
 }
