@@ -1,6 +1,8 @@
 package com.example.spendwise.view.auth;
 
 import android.content.Intent;
+import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.os.Bundle;
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
@@ -14,34 +16,33 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.spendwise.R;
-import com.example.spendwise.entity.User;
+import com.example.spendwise.model.Database;
 import com.example.spendwise.model.DemoData;
-import com.example.spendwise.model.UserModel;
+import com.example.spendwise.util.PasswordUtils;
 import com.example.spendwise.util.SessionManager;
 import com.example.spendwise.view.home.MainActivity;
 
-public class LoginActivity extends AppCompatActivity {
+import java.util.Locale;
 
-    UserModel userModel;
+public class LoginActivity extends AppCompatActivity {
+    Database database;
+    EditText edtEmail, edtPassword;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (SessionManager.getUserId(this) != 0) {
-            vaoTrangChu();
-            return;
-        }
         setContentView(R.layout.activity_login);
 
-        DemoData.create(this);
-        userModel = new UserModel(this);
+        //tao CSDL, tao bang va du lieu mau
+        createDatabase();
 
-        EditText edtEmail = findViewById(R.id.edtEmail);
-        EditText edtPassword = findViewById(R.id.edtPassword);
+        edtEmail = findViewById(R.id.edtEmail);
+        edtPassword = findViewById(R.id.edtPassword);
         ImageView imgEye = findViewById(R.id.imgEye);
         Button btnLogin = findViewById(R.id.btnLogin);
         TextView tvRegister = findViewById(R.id.tvRegister);
 
+        //an / hien mat khau
         imgEye.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -56,39 +57,51 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                String email = edtEmail.getText().toString().trim();
-                String password = edtPassword.getText().toString();
-                if (email.isEmpty() || password.isEmpty()) {
-                    thongBao("Bạn cần nhập Gmail và mật khẩu !");
-                    return;
-                }
-                User user = userModel.login(email, password);
-                if (user == null) {
-                    thongBao("Sai Gmail hoặc mật khẩu !");
-                    return;
-                }
-                SessionManager.login(LoginActivity.this, user.getId());
-                vaoTrangChu();
+                dangNhap();
             }
         });
 
         tvRegister.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
+                Intent it = new Intent(LoginActivity.this, RegisterActivity.class);
+                startActivity(it);
             }
         });
     }
 
-    //xoa het man hinh cu de bam Back khong quay lai dang nhap
-    private void vaoTrangChu() {
+    private void createDatabase() {
+        database = new Database(this, "spendwise.sqlite", null, 1);
+        database.createTables();
+        DemoData.create(database);
+    }
+
+    private void dangNhap() {
+        String email = edtEmail.getText().toString().trim().toLowerCase(Locale.ROOT);
+        String password = edtPassword.getText().toString();
+        if (email.equals("") || password.equals("")) {
+            Toast.makeText(getApplicationContext(), "Bạn cần nhập Gmail và mật khẩu !",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Cursor rs = database.retrieveData("select id from users where email = " +
+                DatabaseUtils.sqlEscapeString(email) +
+                " and password_hash = '" + PasswordUtils.hash(password) + "'");
+        int userId = 0;
+        if (rs.moveToNext()) {
+            userId = rs.getInt(0);
+        }
+        rs.close();
+
+        if (userId == 0) {
+            Toast.makeText(getApplicationContext(), "Sai Gmail hoặc mật khẩu !", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        SessionManager.login(this, userId);
+        //xoa het man hinh cu de bam Back khong quay lai dang nhap
         Intent it = new Intent(this, MainActivity.class);
         it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(it);
-        finish();
-    }
-
-    private void thongBao(String message) {
-        Toast.makeText(getApplicationContext(), message, Toast.LENGTH_SHORT).show();
     }
 }

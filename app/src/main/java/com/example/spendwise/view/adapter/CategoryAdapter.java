@@ -1,5 +1,6 @@
 package com.example.spendwise.view.adapter;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,15 +11,14 @@ import android.widget.TextView;
 import com.example.spendwise.R;
 import com.example.spendwise.entity.Category;
 import com.example.spendwise.util.CategoryIcon;
-import com.example.spendwise.util.ViewUtils;
 import com.example.spendwise.view.category.CategoryActivity;
 
 import java.util.List;
 
 public class CategoryAdapter extends BaseAdapter {
-    private final CategoryActivity context;
-    private final int layout;
-    private final List<Category> listCategory;
+    private CategoryActivity context;
+    private int layout;
+    private List<Category> listCategory;
 
     public CategoryAdapter(CategoryActivity context, int layout, List<Category> listCategory) {
         this.context = context;
@@ -28,20 +28,20 @@ public class CategoryAdapter extends BaseAdapter {
 
     @Override
     public int getCount() {
-        return listCategory.size();
+        return this.listCategory.size();
     }
 
     @Override
     public Object getItem(int i) {
-        return listCategory.get(i);
+        return null;
     }
 
     @Override
     public long getItemId(int i) {
-        return listCategory.get(i).getId();
+        return 0;
     }
 
-    private static class ViewHolder {
+    private class ViewHolder {
         TextView lblName;
         ImageView imgIcon, imgEdit, imgDelete;
     }
@@ -52,7 +52,8 @@ public class CategoryAdapter extends BaseAdapter {
 
         if (view == null) {
             holder = new ViewHolder();
-            view = LayoutInflater.from(context).inflate(layout, viewGroup, false);
+            LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+            view = inflater.inflate(layout, null);
             holder.imgIcon = view.findViewById(R.id.imgIcon);
             holder.lblName = view.findViewById(R.id.lblName);
             holder.imgEdit = view.findViewById(R.id.imgEdit);
@@ -61,18 +62,22 @@ public class CategoryAdapter extends BaseAdapter {
         } else {
             holder = (ViewHolder) view.getTag();
         }
-        ViewUtils.setRowBackground(view, i, getCount());
 
         //thiet lap gia tri cho item tren list
         Category category = listCategory.get(i);
-        holder.lblName.setText(category.getName());
-        holder.imgIcon.setImageResource(CategoryIcon.get(category.getName()));
+
+        //lay ve thong tin cua ban ghi
+        int id = category.getId();
+        String name = category.getName();
+
+        holder.lblName.setText(name);
+        holder.imgIcon.setImageResource(CategoryIcon.get(name));
 
         //xu ly event cho Image Edit cho tung dong
         holder.imgEdit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                context.displayDialogCapNhat(category);
+                context.displayDialogCapNhat(id, name);
             }
         });
 
@@ -80,7 +85,7 @@ public class CategoryAdapter extends BaseAdapter {
         holder.imgDelete.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                context.displayDialogXoa(category.getId(), category.getName());
+                context.displayDialogXoa(id, name);
             }
         });
 

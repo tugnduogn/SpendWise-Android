@@ -9,20 +9,18 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.example.spendwise.R;
-import com.example.spendwise.entity.Category;
 import com.example.spendwise.entity.Transaction;
 import com.example.spendwise.util.CategoryIcon;
 import com.example.spendwise.util.DateUtils;
 import com.example.spendwise.util.MoneyFormat;
-import com.example.spendwise.util.ViewUtils;
 import com.example.spendwise.view.home.MainActivity;
 
 import java.util.List;
 
 public class TransactionAdapter extends BaseAdapter {
-    private final MainActivity context;
-    private final int layout;
-    private final List<Transaction> listTransaction;
+    private MainActivity context;
+    private int layout;
+    private List<Transaction> listTransaction;
 
     public TransactionAdapter(MainActivity context, int layout, List<Transaction> listTransaction) {
         this.context = context;
@@ -32,20 +30,20 @@ public class TransactionAdapter extends BaseAdapter {
 
     @Override
     public int getCount() {
-        return listTransaction.size();
+        return this.listTransaction.size();
     }
 
     @Override
     public Object getItem(int i) {
-        return listTransaction.get(i);
+        return null;
     }
 
     @Override
     public long getItemId(int i) {
-        return listTransaction.get(i).getId();
+        return 0;
     }
 
-    private static class ViewHolder {
+    private class ViewHolder {
         ImageView imgIcon;
         TextView lblName, lblNote, lblValue;
     }
@@ -56,7 +54,8 @@ public class TransactionAdapter extends BaseAdapter {
 
         if (view == null) {
             holder = new ViewHolder();
-            view = LayoutInflater.from(context).inflate(layout, viewGroup, false);
+            LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+            view = inflater.inflate(layout, null);
             holder.imgIcon = view.findViewById(R.id.imgIcon);
             holder.lblName = view.findViewById(R.id.lblName);
             holder.lblNote = view.findViewById(R.id.lblNote);
@@ -65,24 +64,31 @@ public class TransactionAdapter extends BaseAdapter {
         } else {
             holder = (ViewHolder) view.getTag();
         }
-        ViewUtils.setRowBackground(view, i, getCount());
 
         //thiet lap gia tri cho item tren list
         Transaction transaction = listTransaction.get(i);
-        String category = context.getCategoryName(transaction.getCategoryId());
-        boolean income = transaction.getType() == Category.TYPE_INCOME;
+
+        //lay ve thong tin cua ban ghi
+        int id = transaction.getId();
+        int categoryId = transaction.getCategoryId();
+        long amount = transaction.getAmount();
+        int type = transaction.getType();
+        String note = transaction.getNote();
+        long date = transaction.getDate();
+        String category = context.getCategoryName(categoryId);
 
         holder.imgIcon.setImageResource(CategoryIcon.get(category));
-        holder.lblName.setText(transaction.getNote().isEmpty() ? category : transaction.getNote());
-        holder.lblNote.setText(category + ", " + DateUtils.formatShort(transaction.getDate()));
-        holder.lblValue.setText((income ? "+" : "-") + MoneyFormat.format(transaction.getAmount()));
-        holder.lblValue.setTextColor(context.getColor(income ? R.color.sw_income : R.color.sw_text));
+        holder.lblName.setText(note.equals("") ? category : note);
+        holder.lblNote.setText(category + ", " + DateUtils.formatShort(date));
+        holder.lblValue.setText((type == 1 ? "+" : "-") + MoneyFormat.format(amount));
+        holder.lblValue.setTextColor(context.getColor(type == 1 ? R.color.sw_income : R.color.sw_text));
 
-        //bam vao dong de sua hoac xoa
+        //xu ly event khi bam vao tung dong
         view.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                context.displayDialogCapNhat(transaction);
+                //goi method de hien thi hop thoai cap nhat giao dich
+                context.displayDialogCapNhat(id, categoryId, amount, type, note, date);
             }
         });
 

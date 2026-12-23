@@ -1,5 +1,6 @@
 package com.example.spendwise.view.report;
 
+import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,7 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.spendwise.R;
 import com.example.spendwise.entity.Category;
 import com.example.spendwise.entity.CategorySpending;
-import com.example.spendwise.model.TransactionModel;
+import com.example.spendwise.model.Database;
 import com.example.spendwise.util.MoneyFormat;
 import com.example.spendwise.util.Period;
 import com.example.spendwise.util.SessionManager;
@@ -24,9 +25,10 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 public class ReportActivity extends AppCompatActivity {
+    ListView lstReport;
     ArrayList<CategorySpending> listReport;
     ReportAdapter adapter;
-    TransactionModel transactionModel;
+    Database database;
     int userId;
     Period period;
 
@@ -38,13 +40,12 @@ public class ReportActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_report);
-
         userId = SessionManager.getUserId(this);
-        transactionModel = new TransactionModel(this);
         period = new Period(getIntent().getIntExtra("mode", Period.MONTH),
                 getIntent().getLongExtra("time", System.currentTimeMillis()));
 
-        ListView lstReport = findViewById(R.id.lstReport);
+        lstReport = findViewById(R.id.lstReport);
+        //phan dau va cuoi trang cuon cung danh sach
         View header = getLayoutInflater().inflate(R.layout.header_report, lstReport, false);
         View footer = getLayoutInflater().inflate(R.layout.footer_report, lstReport, false);
         lstReport.addHeaderView(header, null, false);
@@ -59,7 +60,11 @@ public class ReportActivity extends AppCompatActivity {
 
         listReport = new ArrayList<>();
         adapter = new ReportAdapter(this, R.layout.layout_budget_chitiet, listReport);
+        //do du lieu len ListView
         lstReport.setAdapter(adapter);
+
+        //tao CSDL va tao bang
+        createDatabase();
 
         findViewById(R.id.imgBack).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -67,6 +72,7 @@ public class ReportActivity extends AppCompatActivity {
                 finish();
             }
         });
+
         header.findViewById(R.id.imgPrev).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -74,6 +80,7 @@ public class ReportActivity extends AppCompatActivity {
                 hienThiBaoCao();
             }
         });
+
         imgNext.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -102,12 +109,27 @@ public class ReportActivity extends AppCompatActivity {
         hienThiBaoCao();
     }
 
+    private void createDatabase() {
+        database = new Database(this, "spendwise.sqlite", null, 1);
+        database.createTables();
+    }
+
+    //tong tien thu hoac chi trong khoang thoi gian
+    private long tinhTong(int type, long from, long to) {
+        Cursor rs = database.retrieveData("select ifnull(sum(amount), 0) from transactions" +
+                " where user_id = " + userId + " and type = " + type +
+                " and date between " + from + " and " + to);
+        rs.moveToNext();
+        long total = rs.getLong(0);
+        rs.close();
+        return total;
+    }
+
     private void hienThiBaoCao() {
         long from = period.getFrom();
         long to = period.getTo();
-        long income = transactionModel.getTotal(userId, Category.TYPE_INCOME, from, to);
-        long expense = transactionModel.getTotal(userId, Category.TYPE_EXPENSE, from, to);
-
+        long income = tinhTong(Category.TYPE_INCOME, from, to);
+        long expense = tinhTong(Category.TYPE_EXPENSE, from, to);
         lblPeriod.setText(period.getLabel());
         lblIncome.setText(MoneyFormat.format(income));
         lblExpense.setText(MoneyFormat.format(expense));
@@ -115,15 +137,19 @@ public class ReportActivity extends AppCompatActivity {
         imgNext.setEnabled(!period.isLatest());
         imgNext.setAlpha(period.isLatest() ? 0.3f : 1f);
 
+        //chi cua tung danh muc, nhieu nhat xep truoc
+        Cursor rs = database.retrieveData("select c.id, c.name, sum(t.amount) as spent from categories c" +
+                " join transactions t on t.category_id = c.id" +
+                " where t.user_id = " + userId + " and t.type = 0" +
+                " and t.date between " + from + " and " + to +
+                " group by c.id, c.name order by spent desc, c.id");
         listReport.clear();
-        for (CategorySpending item : transactionModel.getSpendingByCategory(userId, from, to)) {
-            if (item.getSpent() > 0) {
-                listReport.add(item);
-            }
+        while (rs.moveToNext()) {
+            listReport.add(new CategorySpending(rs.getInt(0), rs.getString(1), rs.getLong(2), 0));
         }
+        rs.close();
         adapter.notifyDataSetChanged();
         lblEmpty.setVisibility(listReport.isEmpty() ? View.VISIBLE : View.GONE);
-
         veBieuDo();
     }
 
@@ -136,8 +162,8 @@ public class ReportActivity extends AppCompatActivity {
         month.move(-5);
         for (int i = 0; i < 6; i++) {
             months[i] = month.getMonth();
-            values[i][0] = transactionModel.getTotal(userId, Category.TYPE_INCOME, month.getFrom(), month.getTo());
-            values[i][1] = transactionModel.getTotal(userId, Category.TYPE_EXPENSE, month.getFrom(), month.getTo());
+            values[i][0] = tinhTong(Category.TYPE_INCOME, month.getFrom(), month.getTo());
+            values[i][1] = tinhTong(Category.TYPE_EXPENSE, month.getFrom(), month.getTo());
             max = Math.max(max, Math.max(values[i][0], values[i][1]));
             month.move(1);
         }

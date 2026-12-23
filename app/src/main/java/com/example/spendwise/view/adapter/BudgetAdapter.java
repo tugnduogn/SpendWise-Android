@@ -12,38 +12,37 @@ import android.widget.TextView;
 import com.example.spendwise.R;
 import com.example.spendwise.entity.CategorySpending;
 import com.example.spendwise.util.MoneyFormat;
-import com.example.spendwise.util.ViewUtils;
 import com.example.spendwise.view.budget.BudgetActivity;
 
 import java.util.List;
 
 public class BudgetAdapter extends BaseAdapter {
-    private final BudgetActivity context;
-    private final int layout;
-    private final List<CategorySpending> list;
+    private BudgetActivity context;
+    private int layout;
+    private List<CategorySpending> listBudget;
 
-    public BudgetAdapter(BudgetActivity context, int layout, List<CategorySpending> list) {
+    public BudgetAdapter(BudgetActivity context, int layout, List<CategorySpending> listBudget) {
         this.context = context;
         this.layout = layout;
-        this.list = list;
+        this.listBudget = listBudget;
     }
 
     @Override
     public int getCount() {
-        return list.size();
+        return this.listBudget.size();
     }
 
     @Override
     public Object getItem(int i) {
-        return list.get(i);
+        return null;
     }
 
     @Override
     public long getItemId(int i) {
-        return list.get(i).getCategoryId();
+        return 0;
     }
 
-    private static class ViewHolder {
+    private class ViewHolder {
         TextView lblName, lblPercent, lblDetail;
         ProgressBar prgSpent;
     }
@@ -51,9 +50,11 @@ public class BudgetAdapter extends BaseAdapter {
     @Override
     public View getView(int i, View view, ViewGroup viewGroup) {
         ViewHolder holder;
+
         if (view == null) {
             holder = new ViewHolder();
-            view = LayoutInflater.from(context).inflate(layout, viewGroup, false);
+            LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+            view = inflater.inflate(layout, null);
             holder.lblName = view.findViewById(R.id.lblName);
             holder.lblPercent = view.findViewById(R.id.lblPercent);
             holder.lblDetail = view.findViewById(R.id.lblDetail);
@@ -62,16 +63,21 @@ public class BudgetAdapter extends BaseAdapter {
         } else {
             holder = (ViewHolder) view.getTag();
         }
-        ViewUtils.setRowBackground(view, i, getCount());
 
-        CategorySpending item = list.get(i);
+        //thiet lap gia tri cho item tren list
+        CategorySpending item = listBudget.get(i);
+
+        //lay ve thong tin cua ban ghi
+        int categoryId = item.getCategoryId();
+        String name = item.getName();
         long limit = item.getAmountLimit();
         long spent = item.getSpent();
+
         boolean over = limit > 0 && spent > limit;
         int percent = limit > 0 ? (int) Math.round(spent * 100.0 / limit) : 0;
         int color = context.getColor(over ? R.color.sw_danger : R.color.sw_income);
 
-        holder.lblName.setText(item.getName());
+        holder.lblName.setText(name);
         if (limit == 0) {
             holder.lblPercent.setText("Đặt hạn mức");
             holder.lblDetail.setText("Đã chi " + MoneyFormat.format(spent));
@@ -83,12 +89,14 @@ public class BudgetAdapter extends BaseAdapter {
         holder.prgSpent.setProgressTintList(ColorStateList.valueOf(color));
         holder.prgSpent.setProgress(Math.min(percent, 100));
 
+        //xu ly event khi bam vao tung dong
         view.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                context.displayDialogHanMuc(item);
+                context.displayDialogHanMuc(categoryId, name, limit);
             }
         });
+
         return view;
     }
 }

@@ -16,15 +16,15 @@ import java.util.List;
 
 //o chon danh muc trong form giao dich
 public class CategoryGridAdapter extends BaseAdapter {
-    private final Context context;
-    private final int layout;
-    private final List<Category> list;
+    private Context context;
+    private int layout;
+    private List<Category> listCategory;
     private int selectedId;
 
-    public CategoryGridAdapter(Context context, int layout, List<Category> list) {
+    public CategoryGridAdapter(Context context, int layout, List<Category> listCategory) {
         this.context = context;
         this.layout = layout;
-        this.list = list;
+        this.listCategory = listCategory;
     }
 
     public int getSelectedId() {
@@ -38,20 +38,20 @@ public class CategoryGridAdapter extends BaseAdapter {
 
     @Override
     public int getCount() {
-        return list.size();
+        return this.listCategory.size();
     }
 
     @Override
     public Object getItem(int i) {
-        return list.get(i);
+        return null;
     }
 
     @Override
     public long getItemId(int i) {
-        return list.get(i).getId();
+        return 0;
     }
 
-    private static class ViewHolder {
+    private class ViewHolder {
         ImageView imgIcon;
         TextView lblName;
     }
@@ -59,9 +59,11 @@ public class CategoryGridAdapter extends BaseAdapter {
     @Override
     public View getView(int i, View view, ViewGroup viewGroup) {
         ViewHolder holder;
+
         if (view == null) {
             holder = new ViewHolder();
-            view = LayoutInflater.from(context).inflate(layout, viewGroup, false);
+            LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+            view = inflater.inflate(layout, null);
             holder.imgIcon = view.findViewById(R.id.imgIcon);
             holder.lblName = view.findViewById(R.id.lblName);
             view.setTag(holder);
@@ -69,10 +71,12 @@ public class CategoryGridAdapter extends BaseAdapter {
             holder = (ViewHolder) view.getTag();
         }
 
-        Category category = list.get(i);
+        //thiet lap gia tri cho item tren list
+        Category category = listCategory.get(i);
         holder.lblName.setText(category.getName());
         holder.imgIcon.setImageResource(CategoryIcon.get(category.getName()));
         view.setActivated(category.getId() == selectedId);
+
         return view;
     }
 }

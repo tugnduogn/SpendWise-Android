@@ -25,6 +25,14 @@ android {
             }
         }
     }
+    // layout chia theo chuc nang: res/layouts/<chuc nang>/layout
+    sourceSets {
+        getByName("main") {
+            listOf("auth", "home", "category", "budget", "report").forEach {
+                res.directories.add("src/main/res/layouts/$it")
+            }
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
