@@ -18,7 +18,6 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.spendwise.R;
 import com.example.spendwise.model.Database;
-import com.example.spendwise.model.DemoData;
 import com.example.spendwise.util.PasswordUtils;
 import com.example.spendwise.util.SessionManager;
 import com.example.spendwise.view.home.MainActivity;
@@ -117,13 +116,25 @@ public class RegisterActivity extends AppCompatActivity {
                 DatabaseUtils.sqlEscapeString(email) + ", " +
                 DatabaseUtils.sqlEscapeString(name) + ", '" + PasswordUtils.hash(password) + "')");
         int userId = timNguoiDung(email);
-        DemoData.themDanhMucMacDinh(database, userId);
+        themDanhMucMacDinh(userId);
         Toast.makeText(getApplicationContext(), "Đăng ký thành công !", Toast.LENGTH_SHORT).show();
 
         SessionManager.login(this, userId);
         Intent it = new Intent(this, MainActivity.class);
         it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(it);
+    }
+
+    //tai khoan moi co san mot so danh muc de dung ngay
+    private void themDanhMucMacDinh(int userId) {
+        String[] expense = {"Ăn uống", "Di chuyển", "Mua sắm", "Hóa đơn", "Giải trí"};
+        String[] income = {"Lương", "Làm thêm", "Được cho"};
+        for (String name : expense) {
+            database.executeSQL("insert into categories(user_id, name, type) values(" + userId + ", '" + name + "', 0)");
+        }
+        for (String name : income) {
+            database.executeSQL("insert into categories(user_id, name, type) values(" + userId + ", '" + name + "', 1)");
+        }
     }
 
     //tra ve id cua tai khoan dung email nay, 0 neu chua co

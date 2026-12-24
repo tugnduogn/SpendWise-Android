@@ -17,7 +17,6 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.spendwise.R;
 import com.example.spendwise.model.Database;
-import com.example.spendwise.model.DemoData;
 import com.example.spendwise.util.PasswordUtils;
 import com.example.spendwise.util.SessionManager;
 import com.example.spendwise.view.home.MainActivity;
@@ -33,7 +32,7 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        //tao CSDL, tao bang va du lieu mau
+        //tao CSDL va tao bang
         createDatabase();
 
         edtEmail = findViewById(R.id.edtEmail);
@@ -73,7 +72,6 @@ public class LoginActivity extends AppCompatActivity {
     private void createDatabase() {
         database = new Database(this, "spendwise.sqlite", null, 1);
         database.createTables();
-        DemoData.create(database);
     }
 
     private void dangNhap() {
