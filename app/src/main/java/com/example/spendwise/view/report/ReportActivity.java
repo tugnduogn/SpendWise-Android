@@ -65,7 +65,7 @@ public class ReportActivity extends AppCompatActivity {
         //do du lieu len ListView
         lstReport.setAdapter(adapter);
 
-        //tao CSDL va tao bang
+        //ket noi CSDL
         createDatabase();
 
         findViewById(R.id.imgBack).setOnClickListener(new View.OnClickListener() {
@@ -113,7 +113,6 @@ public class ReportActivity extends AppCompatActivity {
 
     private void createDatabase() {
         database = new Database(this, "spendwise.sqlite", null, 1);
-        database.createTables();
     }
 
     //tong tien thu hoac chi trong khoang thoi gian

@@ -43,7 +43,7 @@ public class CategoryActivity extends AppCompatActivity {
         //do du lieu len ListView
         lstCategory.setAdapter(adapter);
 
-        //tao CSDL va tao bang
+        //ket noi CSDL
         createDatabase();
 
         RadioGroup radType = findViewById(R.id.radType);
@@ -89,10 +89,8 @@ public class CategoryActivity extends AppCompatActivity {
     }
 
     private void createDatabase() {
-        //tao database co ten la spendwise voi version = 1
+        //ket noi database co ten la spendwise voi version = 1
         database = new Database(this, "spendwise.sqlite", null, 1);
-        //tao bang
-        database.createTables();
     }
 
     //0 = chi tieu, 1 = thu nhap

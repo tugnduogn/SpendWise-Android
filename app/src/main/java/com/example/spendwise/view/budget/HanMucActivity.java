@@ -87,7 +87,6 @@ public class HanMucActivity extends AppCompatActivity {
 
     private void createDatabase() {
         database = new Database(this, "spendwise.sqlite", null, 1);
-        database.createTables();
     }
 
     //ngan sach thang khong duoc nho hon tong han muc da chia

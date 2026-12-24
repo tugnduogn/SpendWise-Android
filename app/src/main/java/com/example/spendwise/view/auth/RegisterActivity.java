@@ -33,7 +33,7 @@ public class RegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
 
-        //tao CSDL va tao bang
+        //ket noi CSDL
         createDatabase();
 
         edtName = findViewById(R.id.edtName);
@@ -81,7 +81,6 @@ public class RegisterActivity extends AppCompatActivity {
 
     private void createDatabase() {
         database = new Database(this, "spendwise.sqlite", null, 1);
-        database.createTables();
     }
 
     private void dangKy() {

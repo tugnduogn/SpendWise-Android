@@ -57,7 +57,7 @@ public class BudgetActivity extends AppCompatActivity {
         //do du lieu len ListView
         lstBudget.setAdapter(adapter);
 
-        //tao CSDL va tao bang
+        //ket noi CSDL
         createDatabase();
 
         findViewById(R.id.imgBack).setOnClickListener(new View.OnClickListener() {
@@ -120,7 +120,6 @@ public class BudgetActivity extends AppCompatActivity {
 
     private void createDatabase() {
         database = new Database(this, "spendwise.sqlite", null, 1);
-        database.createTables();
     }
 
     //method chuyen dung de refresh lai du lieu cua ListView

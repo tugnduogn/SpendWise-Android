@@ -43,7 +43,6 @@ public abstract class TransactionFormActivity extends AppCompatActivity {
 
     private void createDatabase() {
         database = new Database(this, "spendwise.sqlite", null, 1);
-        database.createTables();
     }
 
     //goi sau setContentView: o chon danh muc, chon ngay, nut quay lai

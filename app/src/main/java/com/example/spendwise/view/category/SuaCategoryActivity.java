@@ -56,7 +56,6 @@ public class SuaCategoryActivity extends AppCompatActivity {
 
     private void createDatabase() {
         database = new Database(this, "spendwise.sqlite", null, 1);
-        database.createTables();
     }
 
     //ten khong duoc trong va khong trung voi danh muc khac cung loai

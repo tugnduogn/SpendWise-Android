@@ -57,7 +57,7 @@ public class MainActivity extends AppCompatActivity {
         layoutWarning = findViewById(R.id.layoutWarning);
         imgNext = findViewById(R.id.imgNext);
 
-        //tao CSDL va tao bang
+        //ket noi CSDL
         createDatabase();
 
         userId = SessionManager.getUserId(this);
@@ -77,10 +77,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void createDatabase() {
-        //tao database co ten la spendwise voi version = 1
+        //ket noi database co ten la spendwise voi version = 1
         database = new Database(this, "spendwise.sqlite", null, 1);
-        //tao bang
-        database.createTables();
     }
 
     //tra ve false neu khong tim thay tai khoan

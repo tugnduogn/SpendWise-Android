@@ -32,7 +32,7 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        //tao CSDL va tao bang
+        //ket noi CSDL
         createDatabase();
 
         edtEmail = findViewById(R.id.edtEmail);
@@ -71,7 +71,6 @@ public class LoginActivity extends AppCompatActivity {
 
     private void createDatabase() {
         database = new Database(this, "spendwise.sqlite", null, 1);
-        database.createTables();
     }
 
     private void dangNhap() {
