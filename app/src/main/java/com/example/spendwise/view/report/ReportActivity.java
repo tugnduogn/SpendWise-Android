@@ -35,7 +35,6 @@ public class ReportActivity extends AppCompatActivity {
     TextView lblPeriod, lblIncome, lblExpense, lblBalance, lblEmpty;
     ImageView imgNext;
     LinearLayout layoutChart;
-    View layoutBalance;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,7 +54,6 @@ public class ReportActivity extends AppCompatActivity {
         lblIncome = header.findViewById(R.id.lblIncome);
         lblExpense = header.findViewById(R.id.lblExpense);
         lblBalance = header.findViewById(R.id.lblBalance);
-        layoutBalance = header.findViewById(R.id.layoutBalance);
         lblEmpty = header.findViewById(R.id.lblEmpty);
         imgNext = header.findViewById(R.id.imgNext);
         layoutChart = footer.findViewById(R.id.layoutChart);
@@ -135,8 +133,6 @@ public class ReportActivity extends AppCompatActivity {
         lblIncome.setText(MoneyFormat.format(income));
         lblExpense.setText(MoneyFormat.format(expense));
         lblBalance.setText(MoneyFormat.format(income - expense));
-        //xem theo ngay thi khong hien so du
-        layoutBalance.setVisibility(period.getMode() == Period.DAY ? View.GONE : View.VISIBLE);
         imgNext.setEnabled(!period.isLatest());
         imgNext.setAlpha(period.isLatest() ? 0.3f : 1f);
 

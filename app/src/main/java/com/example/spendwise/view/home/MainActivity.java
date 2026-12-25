@@ -39,7 +39,7 @@ public class MainActivity extends AppCompatActivity {
 
     TextView lblFullName, lblPeriod, lblBalance, lblIncome, lblExpense, lblWarning, lblEmpty;
     ImageView imgNext;
-    View layoutWarning, layoutBalance;
+    View layoutWarning;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,7 +50,6 @@ public class MainActivity extends AppCompatActivity {
         lblFullName = findViewById(R.id.lblFullName);
         lblPeriod = findViewById(R.id.lblPeriod);
         lblBalance = findViewById(R.id.lblBalance);
-        layoutBalance = findViewById(R.id.layoutBalance);
         lblIncome = findViewById(R.id.lblIncome);
         lblExpense = findViewById(R.id.lblExpense);
         lblWarning = findViewById(R.id.lblWarning);
@@ -228,8 +227,6 @@ public class MainActivity extends AppCompatActivity {
         lblIncome.setText(MoneyFormat.format(income));
         lblExpense.setText(MoneyFormat.format(expense));
         lblBalance.setText(MoneyFormat.format(income - expense));
-        //xem theo ngay thi khong hien so du
-        layoutBalance.setVisibility(period.getMode() == Period.DAY ? View.GONE : View.VISIBLE);
         lblEmpty.setVisibility(listTransaction.isEmpty() ? View.VISIBLE : View.GONE);
         imgNext.setEnabled(!period.isLatest());
         imgNext.setAlpha(period.isLatest() ? 0.3f : 1f);
