@@ -17,7 +17,9 @@
             android:layout_width="84dp"
             android:layout_height="84dp"
             android:importantForAccessibility="no"
-            android:padding="23dp"
+            android:background="@drawable/bg_circle_primary"
+            android:padding="22dp"
+            android:tint="@color/white"
             android:src="@drawable/ic_wallet" />
 
         <TextView
@@ -37,7 +39,10 @@
         <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" android:layout_marginTop="24dp">
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_card"
+                android:padding="16dp"
+                android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -52,6 +57,7 @@
                 android:layout_marginTop="12dp" android:text="Gmail" />
 
             <EditText
+            style="@style/SwInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/edtEmail"
@@ -68,6 +74,7 @@
                 android:layout_height="wrap_content">
 
                 <EditText
+            style="@style/SwInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                     android:id="@+id/edtPassword"
@@ -85,6 +92,7 @@
             </RelativeLayout>
 
             <android.widget.Button
+            style="@style/SwButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/btnLogin"

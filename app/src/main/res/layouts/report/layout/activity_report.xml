@@ -33,29 +33,33 @@
     </LinearLayout>
 
     <RadioGroup
+            style="@style/SwSegment"
         android:id="@+id/radPeriod"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="4dp">
+        android:orientation="horizontal">
 
         <RadioButton
+            style="@style/SwSegmentItem"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" android:id="@+id/radDay" android:text="Ngày" />
 
         <RadioButton
+            style="@style/SwSegmentItem"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" android:id="@+id/radWeek" android:text="Tuần" />
 
         <RadioButton
+            style="@style/SwSegmentItem"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" android:id="@+id/radMonth" android:checked="true" android:text="Tháng" />
     </RadioGroup>
 
     <ListView
+        android:divider="@null"
         android:id="@+id/lstReport"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

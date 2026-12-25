@@ -63,23 +63,26 @@
             </LinearLayout>
 
             <RadioGroup
+            style="@style/SwSegment"
                 android:id="@+id/radPeriod"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="4dp">
+                android:orientation="horizontal">
 
                 <RadioButton
+            style="@style/SwSegmentItem"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" android:id="@+id/radDay" android:text="Ngày" />
 
                 <RadioButton
+            style="@style/SwSegmentItem"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" android:id="@+id/radWeek" android:text="Tuần" />
 
                 <RadioButton
+            style="@style/SwSegmentItem"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" android:id="@+id/radMonth" android:checked="true" android:text="Tháng" />
@@ -125,7 +128,8 @@
                 android:layout_marginBottom="12dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingBottom="4dp"
+                android:background="@drawable/bg_warning"
+                android:padding="12dp"
                 android:visibility="gone">
 
                 <LinearLayout
@@ -151,6 +155,8 @@
             </LinearLayout>
 
             <LinearLayout
+                android:background="@drawable/bg_card_primary"
+                android:padding="16dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
@@ -166,10 +172,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Số dư"
-                        android:textColor="@color/sw_sub" />
+                        android:textColor="@color/white" />
 
                     <TextView
                         android:id="@+id/lblBalance"
+                        android:textColor="@color/white"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textSize="32sp"
@@ -179,7 +186,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginVertical="12dp"
-                        android:background="@color/sw_border" />
+                        android:alpha="0.3"
+                        android:background="@color/white" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -198,14 +206,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Tổng thu"
-                            android:textColor="@color/sw_sub"
+                            android:textColor="@color/white"
                             android:textSize="13sp" />
 
                         <TextView
                             android:id="@+id/lblIncome"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/sw_income"
+                            android:textColor="@color/white"
                             android:textSize="17sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -220,14 +228,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Tổng chi"
-                            android:textColor="@color/sw_sub"
+                            android:textColor="@color/white"
                             android:textSize="13sp" />
 
                         <TextView
                             android:id="@+id/lblExpense"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/sw_expense"
+                            android:textColor="@color/white"
                             android:textSize="17sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -244,6 +252,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                     android:id="@+id/btnReport"
+                    android:background="@drawable/bg_card"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_marginStart="0dp"
@@ -268,6 +277,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                     android:id="@+id/btnBudget"
+                    android:background="@drawable/bg_card"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_marginStart="10dp"
@@ -292,6 +302,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                     android:id="@+id/btnCategory"
+                    android:background="@drawable/bg_card"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_marginStart="10dp"
@@ -335,6 +346,7 @@
 
             <!-- danh sach giao dich, cao bang tat ca cac dong de cuon cung trang -->
             <com.example.spendwise.view.widget.FullListView
+                android:divider="@null"
                 android:id="@+id/lstTransaction"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

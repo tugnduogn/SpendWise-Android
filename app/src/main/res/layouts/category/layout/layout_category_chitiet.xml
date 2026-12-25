@@ -2,31 +2,39 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:padding="12dp">
+    android:orientation="vertical"
+    android:paddingVertical="4dp">
 
-    <TextView
-        android:id="@+id/lblName"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:background="@drawable/bg_card" xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="12dp">
 
-    <ImageView
-        android:id="@+id/imgEdit"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:contentDescription="Sửa"
-        android:padding="13dp"
-        android:src="@drawable/edit" />
+        <TextView
+            android:id="@+id/lblName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
-    <ImageView
-        android:id="@+id/imgDelete"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:contentDescription="Xóa"
-        android:padding="13dp"
-        android:src="@drawable/delete" />
+        <ImageView
+            android:id="@+id/imgEdit"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Sửa"
+            android:padding="13dp"
+            android:src="@drawable/edit" />
+
+        <ImageView
+            android:id="@+id/imgDelete"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Xóa"
+            android:padding="13dp"
+            android:src="@drawable/delete" />
+    </LinearLayout>
 </LinearLayout>

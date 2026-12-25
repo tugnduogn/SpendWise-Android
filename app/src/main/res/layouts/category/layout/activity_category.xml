@@ -33,25 +33,28 @@
     </LinearLayout>
 
     <RadioGroup
+            style="@style/SwSegment"
         android:id="@+id/radType"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        android:orientation="horizontal"
-        android:padding="4dp">
+        android:orientation="horizontal">
 
         <RadioButton
+            style="@style/SwSegmentItem"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" android:id="@+id/radExpense" android:checked="true" android:text="Danh mục chi" />
 
         <RadioButton
+            style="@style/SwSegmentItem"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" android:id="@+id/radIncome" android:text="Danh mục thu" />
     </RadioGroup>
 
     <ListView
+        android:divider="@null"
         android:id="@+id/lstCategory"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -59,6 +62,7 @@
         android:scrollbars="none" />
 
     <android.widget.Button
+            style="@style/SwButton"
         android:id="@+id/btnThem"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
