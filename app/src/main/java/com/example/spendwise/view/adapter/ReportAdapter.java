@@ -65,6 +65,8 @@ public class ReportAdapter extends BaseAdapter {
             holder.lblPercent = view.findViewById(R.id.lblPercent);
             holder.lblDetail = view.findViewById(R.id.lblDetail);
             holder.prgSpent = view.findViewById(R.id.prgSpent);
+            //dung chung layout voi ngan sach, bao cao khong sua duoc nen an but chi
+            view.findViewById(R.id.imgEdit).setVisibility(View.GONE);
             view.setTag(holder);
         } else {
             holder = (ViewHolder) view.getTag();
