@@ -78,6 +78,9 @@ public class ChangePasswordActivity extends AppCompatActivity {
                 edtConfirm.getText().toString());
         if (error != null) {
             Toast.makeText(getApplicationContext(), error, Toast.LENGTH_SHORT).show();
+            EditText[] fields = {edtOldPassword, edtNewPassword, edtConfirm};
+            fields[PasswordUtils.oNhapSai(oldPassword, newPassword,
+                    edtConfirm.getText().toString())].requestFocus();
             return;
         }
         if (!dungMatKhauCu(oldPassword)) {

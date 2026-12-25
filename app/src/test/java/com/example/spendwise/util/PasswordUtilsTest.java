@@ -8,6 +8,14 @@ import org.junit.Test;
 public class PasswordUtilsTest {
 
     @Test
+    public void oNhapSaiTroDungO() {
+        assertEquals(0, PasswordUtils.oNhapSai("", "matkhau123", "matkhau123"));
+        assertEquals(1, PasswordUtils.oNhapSai("cu123456", "123", "123"));
+        assertEquals(1, PasswordUtils.oNhapSai("cu123456", "cu123456", "cu123456"));
+        assertEquals(2, PasswordUtils.oNhapSai("cu123456", "moi12345", "moi12346"));
+    }
+
+    @Test
     public void thieuMatKhauCu() {
         assertEquals("Bạn cần nhập mật khẩu cũ !",
                 PasswordUtils.kiemTraMatKhauMoi("", "matkhau123", "matkhau123"));

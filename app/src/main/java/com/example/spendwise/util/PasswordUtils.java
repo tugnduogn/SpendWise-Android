@@ -23,6 +23,17 @@ public class PasswordUtils {
         return null;
     }
 
+    //o can sua khi du lieu sai: 0 = mat khau cu, 1 = mat khau moi, 2 = nhap lai
+    public static int oNhapSai(String oldPassword, String newPassword, String confirm) {
+        if (oldPassword.equals("")) {
+            return 0;
+        }
+        if (newPassword.length() < 8 || newPassword.equals(oldPassword)) {
+            return 1;
+        }
+        return 2;
+    }
+
     //bam mat khau bang SHA-256, tra ve chuoi hex 64 ky tu
     public static String hash(String password) {
         try {
