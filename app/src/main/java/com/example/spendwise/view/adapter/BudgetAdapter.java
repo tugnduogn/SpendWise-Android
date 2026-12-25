@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -45,6 +46,7 @@ public class BudgetAdapter extends BaseAdapter {
     private class ViewHolder {
         TextView lblName, lblPercent, lblDetail;
         ProgressBar prgSpent;
+        ImageView imgEdit;
     }
 
     @Override
@@ -59,6 +61,7 @@ public class BudgetAdapter extends BaseAdapter {
             holder.lblPercent = view.findViewById(R.id.lblPercent);
             holder.lblDetail = view.findViewById(R.id.lblDetail);
             holder.prgSpent = view.findViewById(R.id.prgSpent);
+            holder.imgEdit = view.findViewById(R.id.imgEdit);
             view.setTag(holder);
         } else {
             holder = (ViewHolder) view.getTag();
@@ -89,13 +92,15 @@ public class BudgetAdapter extends BaseAdapter {
         holder.prgSpent.setProgressTintList(ColorStateList.valueOf(color));
         holder.prgSpent.setProgress(Math.min(percent, 100));
 
-        //xu ly event khi bam vao tung dong
-        view.setOnClickListener(new View.OnClickListener() {
+        //bam vao but chi hoac ca dong deu sua duoc han muc
+        View.OnClickListener suaHanMuc = new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 context.moManHanMuc(categoryId, name, limit);
             }
-        });
+        };
+        holder.imgEdit.setOnClickListener(suaHanMuc);
+        view.setOnClickListener(suaHanMuc);
 
         return view;
     }

@@ -21,6 +21,7 @@ public class ProfileActivity extends AppCompatActivity {
     Database database;
     EditText edtName, edtEmail;
     int userId;
+    boolean editing;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,6 +40,25 @@ public class ProfileActivity extends AppCompatActivity {
         }
 
         xuLySuKien();
+
+        if (savedInstanceState != null && savedInstanceState.getBoolean("editing")) {
+            choPhepSua();
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean("editing", editing);
+    }
+
+    //mo khoa cac o nhap va doi nut "Sua" thanh nut "Luu"
+    private void choPhepSua() {
+        editing = true;
+        edtName.setEnabled(true);
+        edtEmail.setEnabled(true);
+        findViewById(R.id.btnEdit).setVisibility(View.GONE);
+        findViewById(R.id.btnSave).setVisibility(View.VISIBLE);
     }
 
     private void createDatabase() {
@@ -59,6 +79,15 @@ public class ProfileActivity extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 finish();
+            }
+        });
+
+        findViewById(R.id.btnEdit).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                choPhepSua();
+                edtName.requestFocus();
+                edtName.setSelection(edtName.length());
             }
         });
 
