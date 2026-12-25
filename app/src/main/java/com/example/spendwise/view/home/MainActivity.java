@@ -21,8 +21,8 @@ import com.example.spendwise.util.MoneyFormat;
 import com.example.spendwise.util.Period;
 import com.example.spendwise.util.SessionManager;
 import com.example.spendwise.view.adapter.TransactionAdapter;
-import com.example.spendwise.view.auth.ChangePasswordActivity;
 import com.example.spendwise.view.auth.LoginActivity;
+import com.example.spendwise.view.auth.ProfileActivity;
 import com.example.spendwise.view.budget.BudgetActivity;
 import com.example.spendwise.view.category.CategoryActivity;
 import com.example.spendwise.view.report.ReportActivity;
@@ -160,10 +160,10 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        findViewById(R.id.imgPassword).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.layoutUser).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent it = new Intent(MainActivity.this, ChangePasswordActivity.class);
+                Intent it = new Intent(MainActivity.this, ProfileActivity.class);
                 startActivity(it);
             }
         });
@@ -181,6 +181,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (adapter != null) {
+            hienThiTenNguoiDung();
             hienThiDanhSach();
         }
     }
